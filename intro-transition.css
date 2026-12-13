@@ -1,7 +1,7 @@
 .page-intro {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: 3000;
   overflow: hidden;
   background: #eff2ef;
   animation: page-intro-enter .55s ease-out both;
@@ -27,7 +27,7 @@
   position: fixed;
   top: clamp(16px, 3vw, 28px);
   right: clamp(16px, 3vw, 28px);
-  z-index: 40;
+  z-index: 3040;
   min-height: 42px;
   padding: 0 18px;
   border: 1px solid #ffffff59;

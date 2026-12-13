@@ -30,6 +30,7 @@ function readPromises() {
 }
 
 function App() {
+  const [introState, setIntroState] = useState('entering')
   const [form, setForm] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
   const [openFaq, setOpenFaq] = useState(0)
@@ -50,6 +51,24 @@ function App() {
   const enquiryCountRevisionRef = useRef(0)
   const vacanciesRemaining = Math.max(0, initialVacancies - enquiryCount)
   const remainingVacancyPercent = Math.min(100, (vacanciesRemaining / initialVacancies) * 100)
+
+  function skipIntro() {
+    setIntroState('done')
+  }
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIntroState('done')
+      return
+    }
+
+    const leaveTimer = window.setTimeout(() => setIntroState('leaving'), 15000)
+    const removeTimer = window.setTimeout(() => setIntroState('done'), 15500)
+    return () => {
+      window.clearTimeout(leaveTimer)
+      window.clearTimeout(removeTimer)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -171,6 +190,39 @@ What I need help with: ${lead.goal || 'Not provided'}`
   const nav = <><a href="#approach" onClick={() => setMobileOpen(false)}>Our approach</a><a href="#programs" onClick={() => setMobileOpen(false)}>Guidance</a><a href="#faq" onClick={() => setMobileOpen(false)}>FAQs</a></>
 
   return <div className="app-shell">
+    {introState !== 'done' && <div className={`page-intro ${introState === 'leaving' ? 'is-leaving' : ''}`} role="status" aria-label="Nexora introduction">
+      <button className="page-intro-skip" type="button" onClick={skipIntro}>Skip intro</button>
+      <div className="page-intro-grain" aria-hidden="true"/>
+      <div className="page-intro-ribbons" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
+      <div className="page-intro-opening page-intro-stage" aria-hidden="true">
+        <div><small>Introducing</small><img src="/nexora-logo.png?v=2" alt="Nexora — Learn, Prepare, Achieve"/><span>LEARN · PREPARE · ACHIEVE</span></div>
+      </div>
+      <div className="page-intro-purpose page-intro-stage" aria-hidden="true">
+        <div className="page-intro-copy"><small>OUR PURPOSE</small><h2>Direction for<br/><em>every learner.</em></h2><p>Nexora turns confusion into a clear next step with focused guidance, practical plans, and support built around each student's goals.</p></div>
+        <div className="page-intro-ui"><span/><span/><span/><div><i/><i/><i/></div></div>
+      </div>
+      <div className="page-intro-design page-intro-stage" aria-hidden="true">
+        <div className="page-intro-copy"><small>DESIGN THAT GUIDES</small><h2>Calm visuals.<br/><em>Clear choices.</em></h2><p>A focused interface, purposeful hierarchy, and accessible design that keeps attention on progress rather than noise.</p></div>
+        <div className="page-intro-ui"><strong>Weekly plan</strong><span>JEE preparation</span><i/><small>68% of this week's goal complete</small></div>
+      </div>
+      <div className="page-intro-programs page-intro-stage" aria-hidden="true">
+        <div className="page-intro-copy"><small>PROGRAMS</small><h2>Prepared for<br/><em>your pathway.</em></h2><p>NEET, MHT-CET, JEE, Boards, and career clarity — organised around the learner's stage and next decision.</p></div>
+        <div className="page-intro-ui"><div><b>NEET</b><span>Concepts · Practice · Revision</span></div><div><b>JEE</b><span>Focus · Problem solving · Progress</span></div><div><b>Career</b><span>Explore · Compare · Decide</span></div></div>
+      </div>
+      <div className="page-intro-platform page-intro-stage" aria-hidden="true">
+        <div className="page-intro-copy"><small>ONE PLATFORM</small><h2>Every journey,<br/><em>in one view.</em></h2><p>Student plans, mentor sessions, progress, resources, and enquiries work together in one connected experience.</p></div>
+        <div className="page-intro-ui"><aside><i/><i/><i/><i/><i/><i/></aside><main><i/><i/><i/><i/></main></div>
+      </div>
+      <div className="page-intro-community page-intro-stage" aria-hidden="true">
+        <div className="page-intro-copy"><small>COMMUNITY</small><h2>Learn together.<br/><em>Move forward.</em></h2><p>Students, mentors, and meaningful progress come together in a community designed for clarity and momentum.</p></div>
+        <div className="page-intro-ui"><article><b>Student progress</b><span>One focused week at a time</span></article><article><b>Mentor guidance</b><span>Context when it matters</span></article><article><b>Shared momentum</b><span>Small steps, real progress</span></article><article><b>Clear next steps</b><span>A plan built around you</span></article></div>
+      </div>
+      <div className="page-intro-final page-intro-stage" aria-hidden="true">
+        <strong>NEXORA</strong>
+        <span>LEARN · PREPARE · ACHIEVE</span>
+      </div>
+      <div className="page-intro-progress" aria-hidden="true"><span/></div>
+    </div>}
     <header className="site-header">
       <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=2" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
       <nav className="desktop-nav">{nav}</nav>

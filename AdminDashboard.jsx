@@ -687,7 +687,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
               <button className="admin-logout" type="button" onClick={logout}><LogOut size={15}/> Log out</button>
             </div>
           </div>
-          <div className="admin-stats">{stats.map(stat => <article className="admin-stat" key={stat.label}><span>{stat.label}</span><strong>{stat.value}</strong></article>)}</div>
+          <div className="admin-stats">{stats.map(stat => <article className="admin-stat" key={stat.label}><span>{stat.label}</span><strong data-motion-counter>{stat.value}</strong></article>)}</div>
           <div className="admin-record-tabs" role="group" aria-label="Admin records">
             <button type="button" aria-pressed={activeView === 'enquiries'} onClick={() => setActiveView('enquiries')}><Users size={15}/> Enquiries</button>
             <button type="button" aria-pressed={activeView === 'approvals'} onClick={() => setActiveView('approvals')}><ShieldCheck size={15}/> Enquiry approvals <span className="admin-tab-count">{leads.filter(lead => lead.status === 'pending').length}</span></button>
@@ -736,7 +736,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
               <div><h3>Student records</h3><span>{students.length} accounts</span></div>
               <button className="admin-clear" type="button" onClick={refreshAdminRecords} disabled={recordsLoading}>{recordsLoading ? 'Refreshing…' : 'Refresh records'}</button>
             </div>
-            {recordsLoading && !students.length ? <div className="admin-empty"><span>Loading student records…</span></div> : students.length ? <div className="admin-student-list">{students.map(student => {
+            {recordsLoading && !students.length ? <div className="motion-skeleton-list" role="status" aria-label="Loading student records"><span className="motion-skeleton"/><span className="motion-skeleton"/><span className="motion-skeleton"/></div> : students.length ? <div className="admin-student-list">{students.map(student => {
               const { profile, tasks, enquiries: studentEnquiries, records: studentRecords = [] } = student
               const completedTasks = tasks.filter(task => task.done).length
               return <article className="admin-student" key={profile.email}>
@@ -812,13 +812,13 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
             </div>
             {aiError && <p className="admin-delete-error" role="alert">{aiError}</p>}
             {aiNotice && <p className="admin-approval-notice" role="status">{aiNotice}</p>}
-            {aiLoading && !aiData ? <div className="admin-empty"><span>Loading AI management data…</span></div> : aiData && <>
+            {aiLoading && !aiData ? <div className="motion-skeleton-list" role="status" aria-label="Loading AI management data"><span className="motion-skeleton"/><span className="motion-skeleton"/><span className="motion-skeleton"/></div> : aiData && <>
               <div className="admin-stats">
-                <article className="admin-stat"><span>Requests today</span><strong>{aiData.usageToday.requests}</strong></article>
-                <article className="admin-stat"><span>Input tokens today</span><strong>{aiData.usageToday.inputTokens}</strong></article>
-                <article className="admin-stat"><span>Output tokens today</span><strong>{aiData.usageToday.outputTokens}</strong></article>
-                <article className="admin-stat"><span>Saved conversations</span><strong>{aiData.conversations}</strong></article>
-                <article className="admin-stat"><span>Open escalations</span><strong>{aiData.escalations.filter(item => item.status !== 'resolved').length}</strong></article>
+                <article className="admin-stat"><span>Requests today</span><strong data-motion-counter>{aiData.usageToday.requests}</strong></article>
+                <article className="admin-stat"><span>Input tokens today</span><strong data-motion-counter>{aiData.usageToday.inputTokens}</strong></article>
+                <article className="admin-stat"><span>Output tokens today</span><strong data-motion-counter>{aiData.usageToday.outputTokens}</strong></article>
+                <article className="admin-stat"><span>Saved conversations</span><strong data-motion-counter>{aiData.conversations}</strong></article>
+                <article className="admin-stat"><span>Open escalations</span><strong data-motion-counter>{aiData.escalations.filter(item => item.status !== 'resolved').length}</strong></article>
               </div>
               <div className="admin-student">
                 <div className="admin-student-heading"><div><h4>AI model settings</h4><span>Server environment configuration</span></div></div>

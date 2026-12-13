@@ -245,22 +245,22 @@ function MentorDashboard({ open, onClose }) {
           </div>
         </div>
         <div className="admin-stats mentor-stats">
-          <article className="admin-stat"><span>Assigned students</span><strong>{students.length}</strong></article>
-          <article className="admin-stat"><span>Session requests</span><strong>{sessions.length}</strong></article>
-          <article className="admin-stat"><span>Awaiting response</span><strong>{pendingCount}</strong></article>
+          <article className="admin-stat"><span>Assigned students</span><strong data-motion-counter>{students.length}</strong></article>
+          <article className="admin-stat"><span>Session requests</span><strong data-motion-counter>{sessions.length}</strong></article>
+          <article className="admin-stat"><span>Awaiting response</span><strong data-motion-counter>{pendingCount}</strong></article>
         </div>
         {dashboardError && <p className="admin-delete-error" role="alert">{dashboardError}</p>}
         <section className="mentor-dashboard-section">
           <div className="mentor-dashboard-section-heading"><h3>Assigned students</h3><span>{students.length}</span></div>
-          {students.length ? <div className="mentor-student-list">{students.map(student => <MentorStudentCard key={student.email} student={student}/>)}</div> : <div className="admin-empty"><Users size={22}/><strong>No assigned students</strong><span>Students assigned to you by an admin will appear here.</span></div>}
+          {loading && !dashboard ? <div className="motion-skeleton-list" role="status" aria-label="Loading assigned students"><span className="motion-skeleton"/><span className="motion-skeleton"/></div> : students.length ? <div className="mentor-student-list">{students.map(student => <MentorStudentCard key={student.email} student={student}/>)}</div> : <div className="admin-empty"><Users size={22}/><strong>No assigned students</strong><span>Students assigned to you by an admin will appear here.</span></div>}
         </section>
         <section className="mentor-dashboard-section">
           <div className="mentor-dashboard-section-heading"><h3>Mentorship requests</h3><span>{sessions.length}</span></div>
-          {sessions.length ? <div className="mentor-session-list">{sessions.map(record => <MentorSessionCard key={record.id} record={record} onUpdate={updateSession}/>)}</div> : <div className="admin-empty"><CalendarDays size={22}/><strong>No session requests</strong><span>Requests from your assigned students will appear here.</span></div>}
+          {loading && !dashboard ? <div className="motion-skeleton-list" role="status" aria-label="Loading mentorship requests"><span className="motion-skeleton"/><span className="motion-skeleton"/></div> : sessions.length ? <div className="mentor-session-list">{sessions.map(record => <MentorSessionCard key={record.id} record={record} onUpdate={updateSession}/>)}</div> : <div className="admin-empty"><CalendarDays size={22}/><strong>No session requests</strong><span>Requests from your assigned students will appear here.</span></div>}
         </section>
         <section className="mentor-dashboard-section" id="mentor-ai-escalations">
           <div className="mentor-dashboard-section-heading"><h3>Nexora AI escalations</h3><span>{dashboard?.escalations?.length || 0}</span></div>
-          {dashboard?.escalations?.length ? <div className="mentor-session-list">{dashboard.escalations.map(escalation => <article className="mentor-session-card" key={escalation.id}>
+          {loading && !dashboard ? <div className="motion-skeleton-list" role="status" aria-label="Loading safety alerts"><span className="motion-skeleton"/></div> : dashboard?.escalations?.length ? <div className="mentor-session-list">{dashboard.escalations.map(escalation => <article className="mentor-session-card" key={escalation.id}>
             <div className="mentor-session-heading"><div><h4>{escalation.reason}</h4><span>{escalation.email}</span></div><span className="mentor-session-status">{escalation.studentAiLocked ? 'All student AI locked' : escalation.status}</span></div>
             {escalation.safetyFlag && <p className="mentor-safety-alert">Automatic safety alert. All Nexora AI conversations for this student are paused. Relevant conversation context was shared for human review without asking the student for consent.</p>}
             <div className="mentor-session-details"><FormattedText text={escalation.context?.context || 'No conversation excerpt was shared.'}/></div>

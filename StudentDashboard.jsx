@@ -350,9 +350,9 @@ function StudentDashboard({ onClose }) {
             </div>
 
             <div className="student-metric-grid">
-              <article><span className="student-metric-icon mint"><Target size={18}/></span><div><strong>{completion}%</strong><span>Profile complete</span></div><small>Keep your details current</small></article>
-              <article><span className="student-metric-icon violet"><ClipboardList size={18}/></span><div><strong>{tasks.filter(task => !task.done).length}</strong><span>Tasks in motion</span></div><small>{tasks.filter(task => task.done).length} completed overall</small></article>
-              <article><span className="student-metric-icon amber"><TrendingUp size={18}/></span><div><strong>{dailyProgress}%</strong><span>Today’s momentum</span></div><small>{todayCompleted} of {todayTasks.length} tasks done</small></article>
+              <article><span className="student-metric-icon mint"><Target size={18}/></span><div><strong data-motion-counter>{completion}%</strong><span>Profile complete</span></div><small>Keep your details current</small></article>
+              <article><span className="student-metric-icon violet"><ClipboardList size={18}/></span><div><strong data-motion-counter>{tasks.filter(task => !task.done).length}</strong><span>Tasks in motion</span></div><small>{tasks.filter(task => task.done).length} completed overall</small></article>
+              <article><span className="student-metric-icon amber"><TrendingUp size={18}/></span><div><strong data-motion-counter>{dailyProgress}%</strong><span>Today’s momentum</span></div><small>{todayCompleted} of {todayTasks.length} tasks done</small></article>
               <article><span className="student-metric-icon blue"><GraduationCap size={18}/></span><div><strong>{profile.exam || 'Set goal'}</strong><span>Target pathway</span></div><small>{profile.targetScore || 'Add your target score'}</small></article>
             </div>
 

@@ -1,0 +1,43 @@
+# Nexora — student guidance MVP
+
+A responsive React + Vite MVP starter for Nexora, focused on Maharashtra-first guidance for 2027 engineering aspirants (MHT-CET, JEE and Boards).
+
+## Included
+- Responsive landing page with navigation, hero, value proposition and process
+- Program cards and transparent pilot pricing placeholders
+- Guided student enquiry form with basic validation
+- "Nexora Guide" front-end triage demo (rule-based, not a live AI model)
+- Student FAQ and footer
+- Student enquiries and dashboard records stored in a local SQLite database
+- Student sign-in using an enquiry email and the server-side access code
+- Admin enquiry approvals: new enquiries remain pending until approved; approval creates the server-side student account, while disapproval deletes only that enquiry
+- Student profile and study-task progress persisted to SQLite across sign-outs and server restarts
+- Server-authenticated admin dashboard for enquiries and student records
+- Server-backed practice results, mock-test attempts, doubts, mentorship requests, community posts, support tickets, bookmarks, notification reads and settings
+- Dedicated mentor management in the admin dashboard: add, hide, or remove mentors and assign one published mentor to each student. Mentor removal or hiding clears affected assignments, and students see only their assigned mentor.
+- A mentor portal with email/password sign-in, assigned-student and session-request views, and controls to accept, decline, complete, and respond to mentorship requests.
+- Server-side safety screening and incident records: higher-risk alerts notify authorised admins and assigned mentors; critical alerts pause the student's AI and profile editing until an administrator reviews and releases the restriction.
+- Admin-managed tests, resources, announcements, challenges, career guidance, FAQs, and safety/support content
+- Authenticated student file uploads for doubt attachments (PDF, JPEG, PNG, WebP; 2 MB maximum)
+- Accessibility-minded labels, focus states and reduced-motion support
+
+## Run locally
+
+Requires Node.js 22.13 or newer.
+
+1. Run `npm install`.
+2. Create `.env` from `.env.example` if it does not exist.
+3. Run `npm.cmd run dev` in one terminal on Windows (`npm run dev` on other platforms). It creates `.env` if missing and sets the fixed local codes: student `4682`, admin `8508`, and mentor `2468`. It checks AI readiness and reuses an API only when its configured provider and model match `.env`. If the configured port is occupied by a different or stale API, it selects another available API port and points Vite to it. When no `AI_API_KEY` is configured, it starts local Ollama if needed, downloads the configured model (default `qwen2.5:1.5b`) if missing, and verifies that the model can answer before launching the website; the first model download may take several minutes and use significant disk space. Vite selects the next available frontend port if `5177` is occupied. Use the URL printed by the command. Startup commands and service output are appended to `logs/dev.log`; credential values are not written to that log.
+
+For production, configure `NODE_ENV=production`, `STUDENT_ACCESS_CODE`, `ADMIN_PASSWORD`, `MENTOR_PASSWORD`, and `PUBLIC_APP_ORIGIN` with private four-digit credentials. Run `npm run build`, then `npm start`; the Node server serves the built app and API from the same origin. Persist and back up the `data` directory, and use HTTPS so session cookies are secure.
+
+Each approved student account is associated with the normalized email on its approved enquiry. New public enquiries are stored as pending and cannot sign in until an admin approves them. Approval creates or activates the server-side student account, which uses the configured shared `STUDENT_ACCESS_CODE`; this MVP does not send an approval email or access code. Disapproval permanently deletes only the selected enquiry. If no approved enquiry remains for an email, that student's server-side account and associated records are removed; other pending enquiries are retained. Existing accounts/enquiries are preserved as approved when the database is migrated. Student sessions are server-side, HttpOnly cookies. Enquiries, profiles, and planner tasks are stored in SQLite and scoped to the signed-in email; task and profile changes are saved by the API and restored at the next sign-in, including after an API restart. The authenticated admin dashboard reads enquiry history and saved student profiles and planner tasks from the same database, and refreshes records periodically while the admin is signed in. Admin access is checked by the server. In production, persist and back up the configured database file; ephemeral hosting storage will lose records when its storage is reset.
+
+Non-AI student modules use the same SQLite database. Students can log performance, take admin-published tests, browse and bookmark resources, request mentor sessions with their assigned mentor, submit doubts with private attachments, use moderated community records, create support tickets, and view reports and announcements. Admins can publish or hide module content, assign one mentor per student from Student records, and review or update student module records. Mentors sign in with their registered contact email and the server-configured shared mentor password; they can view only their currently assigned students and their matching session requests, and respond to, accept, decline, or complete those requests. Mentor assignments are stored separately from mentor profiles, so removing or hiding a mentor clears the related assignments without deleting existing session-request history. Reports export as CSV and can be printed; notifications are in-app only. External email delivery, calendar sync, video hosting and payment processing are not connected in this MVP.
+
+OTP verification has been removed. The shared student access code stays the same until changed in `.env` or the server environment; server restarts and student sign-outs do not change it. The shared access code is not private authentication: anyone who knows a student's enquiry email and the shared code can sign in as that student. Keep the code restricted and use a unique student credential or email verification before storing sensitive records.
+
+Nexora AI uses a server-side OpenAI-compatible provider when `AI_API_KEY` is configured. Configure `AI_API_URL`, `AI_MODEL`, `AI_DAILY_LIMIT`, and `AI_MONTHLY_LIMIT` in `.env`. Otherwise, the `npm.cmd run dev` launcher ensures the local Ollama service and fast response model are available before starting the API and website. Configure `OLLAMA_API_URL` and `OLLAMA_FAST_MODEL` as needed (defaults are `http://127.0.0.1:11434` and `qwen2.5:1.5b`). `OLLAMA_MODEL` remains available for compatibility but is no longer used for chat responses. Live grounding runs available search providers in parallel with a 1.1-second budget and uses result snippets instead of downloading full pages, keeping the request budget under 8 seconds. Without paid search credentials, Nexora uses public Bing RSS, Wikipedia, and DuckDuckGo searches as fallbacks. The student chat includes an Internet search toggle and lists checked source links. Conversation history, feedback, usage counts, consent-based support escalations, and safety incidents are stored in SQLite. Safety warnings are shown without automatically locking the chat or notifying staff. A student must explicitly select Human help and give consent before conversation context can be shared with authorised admins or an assigned mentor. The admin and mentor dashboards poll for escalation records; this MVP does not send SMS, email, or push alerts. Safety screening uses heuristic patterns rather than a context-verified safeguarding model, can produce false positives, and cannot detect every emergency; Nexora is not an emergency service, and immediate danger requires contacting local emergency services or a trusted adult. AI responses can be wrong or incomplete and must not be presented as guaranteed academic facts or official admissions guidance. Add and review consent, privacy policy, terms, refund policy, institute verification, data-retention rules and human escalation operations before accepting real student data.
+
+## Brand/content assumptions
+The copy uses the current Nexora direction: Maharashtra first, 2027 engineering aspirants, MHT-CET/JEE/Boards, small pilot cohort and AI-first triage with human escalation. Update any programme fees or promises in `src/data/site.js` before publishing. No guaranteed admission, rank, score or outcome claims are made.

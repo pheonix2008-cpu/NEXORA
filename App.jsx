@@ -151,25 +151,29 @@ What I need help with: ${lead.goal || 'Not provided'}`
     await persistEnquiry(lead)
   }
 
-  function askGuide(e) {
+  async function askGuide(e) {
     e.preventDefault()
-    const q = question.trim().toLowerCase()
-    if (!q || guideLoading) return
-    setGuideQuestion(question.trim())
-    let answer = 'Start by writing down your target exam, current class and the one topic or decision blocking you. Nexora can help you organise a practical next step. Share your details in the enquiry form if you want a human follow-up.'
-    if (q.includes('cet') || q.includes('mht')) answer = 'For MHT-CET, begin with your current syllabus coverage and identify high-priority weak chapters. Keep Board concepts strong too. A mentor can help turn this into a realistic weekly plan.'
-    else if (q.includes('jee')) answer = 'For JEE, first clarify whether your immediate focus is Main-level practice, concept building or revision. Avoid copying an unrealistic timetable; build around your current level and available hours.'
-    else if (q.includes('neet') || q.includes('medical')) answer = 'For NEET, start with the official syllabus and identify the Biology, Chemistry or Physics topics that need the most attention. Use trusted NCERT-based resources, practise questions regularly, and check current exam information with official sources.'
-    else if (q.includes('board')) answer = 'Keep Board preparation integrated with your entrance preparation: understand the concept, practise the required written format and revise it at planned intervals.'
-    else if (q.includes('college') || q.includes('admission')) answer = 'College selection depends on your score, category, branch preference, location and counselling rules. Do not rely on a single prediction. A human mentor should review your actual details.'
+    const questionText = question.trim()
+    if (!questionText || guideLoading) return
+    setGuideQuestion(questionText)
     setGuideAnswer('')
     setGuideLoading(true)
     if (guideTimerRef.current) window.clearTimeout(guideTimerRef.current)
-    guideTimerRef.current = window.setTimeout(() => {
-      setGuideAnswer(answer)
+    try {
+      const result = await apiRequest('/api/guide/answer', {
+        method: 'POST',
+        timeoutMs: 10000,
+        body: JSON.stringify({ message: questionText, language: 'English', webSearch: true }),
+      })
+      setGuideAnswer(result.answer || 'I could not prepare a complete answer. Please ask the question again or use the student portal.')
+    } catch (answerError) {
+      setGuideAnswer(answerError.status === 429
+        ? 'The public guide is temporarily busy. Please wait a minute and try again, or open the student portal for more help.'
+        : 'I could not complete that answer in time. Please try a more specific question or use the student portal.')
+    } finally {
       setGuideLoading(false)
       guideTimerRef.current = null
-    }, 650)
+    }
   }
 
   function savePromises(nextPromises) {
@@ -195,7 +199,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
       <div className="page-intro-grain" aria-hidden="true"/>
       <div className="page-intro-ribbons" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
       <div className="page-intro-opening page-intro-stage" aria-hidden="true">
-        <div><small>Introducing</small><img src="/nexora-logo.png?v=2" alt="Nexora — Learn, Prepare, Achieve"/><span>LEARN · PREPARE · ACHIEVE</span></div>
+        <div><small>Introducing</small><img src="/nexora-logo.png?v=3" alt="Nexora — Learn, Prepare, Achieve"/></div>
       </div>
       <div className="page-intro-purpose page-intro-stage" aria-hidden="true">
         <div className="page-intro-copy"><small>OUR PURPOSE</small><h2>Direction for<br/><em>every learner.</em></h2><p>Nexora turns confusion into a clear next step with focused guidance, practical plans, and support built around each student's goals.</p></div>
@@ -218,13 +222,12 @@ What I need help with: ${lead.goal || 'Not provided'}`
         <div className="page-intro-ui"><article><b>Student progress</b><span>One focused week at a time</span></article><article><b>Mentor guidance</b><span>Context when it matters</span></article><article><b>Shared momentum</b><span>Small steps, real progress</span></article><article><b>Clear next steps</b><span>A plan built around you</span></article></div>
       </div>
       <div className="page-intro-final page-intro-stage" aria-hidden="true">
-        <strong>NEXORA</strong>
-        <span>LEARN · PREPARE · ACHIEVE</span>
+        <img src="/nexora-logo.png?v=3" alt="Nexora — Learn, Prepare, Achieve"/>
       </div>
       <div className="page-intro-progress" aria-hidden="true"><span/></div>
     </div>}
     <header className="site-header">
-      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=2" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
+      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
       <nav className="desktop-nav">{nav}</nav>
       <a className="header-promises" href="#promises"><ShieldCheck size={15}/> Our promises</a>
       <button className="header-student" type="button" onClick={() => setStudentOpen(true)}>Student portal</button>
@@ -296,7 +299,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
 
       <section className="guide-section" id="nexora-guide">
         <div className="guide-copy" data-reveal="left"><span className="eyebrow">MEET YOUR FIRST GUIDE</span><h2>Not sure where<br/>to <em>begin?</em></h2><p>Put your question into words. The Nexora Guide demo helps organise common preparation questions and point you towards a sensible next step.</p><div className="guide-note"><ShieldCheck size={18}/><span>For guidance only. Important decisions are reviewed with a human mentor.</span></div></div>
-        <div className="chat-panel" data-reveal="right"><div className="chat-head"><div className="chat-avatar"><Sparkles size={17}/></div><div><b>Nexora Guide</b><small><span/> Demo assistant · Always learning</small></div><span className="chat-beta">PREVIEW</span></div><div className="chat-body" aria-live="polite"><div className="chat-bubble bot">Hey! What are you working towards right now? Ask me about NEET, CET, JEE, Boards or your next step.</div>{guideLoading && <div className="chat-bubble bot chat-loading" role="status" aria-label="Nexora Guide is preparing a response"><span/><span/><span/><span className="visually-hidden">Nexora Guide is typing</span></div>}{guideAnswer && <><div className="chat-bubble user">{guideQuestion}</div><div className="chat-bubble bot chat-response">{guideAnswer}</div></>}</div><form className="chat-input" onSubmit={askGuide}><input value={question} onChange={e => setQuestion(e.target.value)} placeholder="e.g. How should I start NEET prep?" aria-label="Ask Nexora Guide" required disabled={guideLoading}/><button type="submit" aria-label={guideLoading ? 'Preparing answer' : 'Send question'} disabled={guideLoading}>{guideLoading ? <LoaderCircle size={18}/> : <ArrowRight size={18}/>}</button></form><p className="demo-disclaimer">This is a rule-based product preview, not a live AI service.</p></div>
+        <div className="chat-panel" data-reveal="right">        <div className="chat-head"><div className="chat-avatar"><Sparkles size={17}/></div><div><b>Nexora Guide</b><small><span/> Live academic assistant</small></div><span className="chat-beta">BETA</span></div><div className="chat-body" aria-live="polite"><div className="chat-bubble bot">Hey! Ask about a Class 11 or 12 concept, NEET, CET, JEE, Boards or your next step.</div>{guideLoading && <div className="chat-bubble bot chat-loading" role="status" aria-label="Nexora Guide is preparing a response"><span/><span/><span/><span className="visually-hidden">Nexora Guide is typing</span></div>}{guideAnswer && <><div className="chat-bubble user">{guideQuestion}</div><div className="chat-bubble bot chat-response">{guideAnswer}</div></>}</div><form className="chat-input" onSubmit={askGuide}><input value={question} onChange={e => setQuestion(e.target.value)} placeholder="e.g. Explain Newton's laws" aria-label="Ask Nexora Guide" required disabled={guideLoading}/><button type="submit" aria-label={guideLoading ? 'Preparing answer' : 'Send question'} disabled={guideLoading}>{guideLoading ? <LoaderCircle size={18}/> : <ArrowRight size={18}/>}</button></form><p className="demo-disclaimer">AI guidance can contain errors. Verify official syllabus and admission details.</p></div>
       </section>
 
       <section className="section pilot-section">
@@ -374,7 +377,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
       </section>
     </main>
 
-    <footer className="footer"><div className="footer-main" data-reveal><a className="brand footer-brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=2" alt="Nexora logo: Learn, Prepare, Achieve" /></a><p>Your next step, made clearer.</p><div className="footer-links"><a href="#approach">Approach</a><a href="#programs">Guidance</a><a href="#faq">FAQs</a><a href="#enquire">Contact</a><a className="footer-promise-link" href="#promises">Our promises</a></div></div><div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div><div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div></footer>
+    <footer className="footer"><div className="footer-main" data-reveal><a className="brand footer-brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve" /></a><p>Your next step, made clearer.</p><div className="footer-links"><a href="#approach">Approach</a><a href="#programs">Guidance</a><a href="#faq">FAQs</a><a href="#enquire">Contact</a><a className="footer-promise-link" href="#promises">Our promises</a></div></div><div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div><div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div></footer>
     <AdminDashboard open={adminOpen} promises={promises} onClose={() => setAdminOpen(false)} onLeadsChange={updateEnquiryCount} onSavePromises={savePromises}/>
     <MentorDashboard open={mentorOpen} onClose={() => setMentorOpen(false)}/>
     {studentOpen && <StudentDashboard onClose={() => setStudentOpen(false)}/>}

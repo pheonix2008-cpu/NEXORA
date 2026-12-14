@@ -4,8 +4,51 @@
   height: auto;
 }
 
+.portal-brand-logo {
+  display: block;
+  width: 175px;
+  height: 34px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.promises-brand-logo {
+  display: block;
+  width: 210px;
+  height: auto;
+  margin-bottom: 28px;
+}
+
+.promises-closing-logo {
+  width: 220px;
+  height: auto;
+  margin: 8px 0 18px;
+}
+
+.page-intro-final img {
+  width: min(72vw, 760px);
+  height: auto;
+}
+
 @media (max-width: 760px) {
   .brand-logo {
     width: 170px;
+  }
+
+  .portal-brand-logo {
+    width: 138px;
+    height: 29px;
+  }
+
+  .promises-brand-logo {
+    width: 170px;
+  }
+
+  .promises-closing-logo {
+    width: 180px;
+  }
+
+  .page-intro-final img {
+    width: 82vw;
   }
 }

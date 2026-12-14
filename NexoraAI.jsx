@@ -126,7 +126,7 @@ export default function NexoraAI({ profile, tasks, onBack, initialQuestion = '' 
       const result = await apiStreamRequest('/api/student/ai/chat', {
         method: 'POST',
         body: JSON.stringify({ message: text, mode, language, webSearch, conversationId: conversationId || undefined }),
-        timeoutMs: 7800,
+        timeoutMs: 10000,
       }, (event, data) => {
         if (event === 'token') {
           setMessages(current => {
@@ -288,7 +288,7 @@ export default function NexoraAI({ profile, tasks, onBack, initialQuestion = '' 
 
       <div className="nexora-ai-chat">
         <header className="nexora-ai-chat-header">
-          <div><span className="nexora-ai-avatar"><BrainCircuit size={19}/></span><div><strong>Nexora AI</strong><small>{status?.providerConfigured ? `${status.model} · connected` : 'Local guided mode · provider not configured'}</small></div></div>
+          <div><span className="nexora-ai-avatar"><BrainCircuit size={19}/></span><div><strong>Nexora AI</strong><small>{status?.providerConfigured ? 'AI service connected' : 'Local guided mode · provider not configured'}</small></div></div>
           {conversationId && !chatLocked && <div className="nexora-ai-actions">
             <button type="button" onClick={toggleBookmark} aria-label={currentConversation?.bookmarked ? 'Remove bookmark' : 'Bookmark conversation'}><Bookmark size={15} fill={currentConversation?.bookmarked ? 'currentColor' : 'none'}/></button>
             <button type="button" onClick={() => deleteConversation()} aria-label="Delete conversation"><Trash2 size={15}/></button>

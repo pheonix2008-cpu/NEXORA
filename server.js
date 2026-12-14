@@ -28,7 +28,7 @@ const bingSearchApiKey = String(process.env.BING_SEARCH_API_KEY || '').trim()
 const braveSearchApiKey = String(process.env.BRAVE_SEARCH_API_KEY || '').trim()
 const aiDailyLimit = Math.max(1, Math.min(500, Number(process.env.AI_DAILY_LIMIT || 30)))
 const aiMonthlyLimit = Math.max(aiDailyLimit, Math.min(10000, Number(process.env.AI_MONTHLY_LIMIT || 600)))
-const aiResponseTimeoutMs = 7600
+const aiResponseTimeoutMs = 10000
 const maxUploadBytes = 2 * 1024 * 1024
 const uploadTypes = new Map([
   ['application/pdf', 'pdf'],
@@ -738,10 +738,47 @@ function countTokens(messages) {
   return Math.ceil(text.length / 4)
 }
 
+function conciseFallbackAnswer(question, language, mode = 'tutor') {
+  const text = String(question || '').trim()
+  const normalized = text.toLowerCase()
+  const introduction = language === 'Hindi'
+    ? 'संक्षिप्त उत्तर:'
+    : language === 'Marathi'
+      ? 'संक्षिप्त उत्तर:'
+      : 'Short answer:'
+  if (/\b(newton.*first|first.*law|inertia)\b/i.test(normalized)) {
+    return language === 'Hindi'
+      ? `${introduction} न्यूटन का पहला नियम कहता है कि कोई वस्तु तब तक विराम या एकसमान सीधी रेखा में गति में रहती है, जब तक उस पर कोई बाहरी असंतुलित बल कार्य न करे। इसे जड़त्व का नियम भी कहते हैं। उदाहरण: अचानक बस रुकने पर खड़े यात्री आगे झुकते महसूस करते हैं।`
+      : language === 'Marathi'
+        ? `${introduction} न्यूटनचा पहिला नियम म्हणतो की वस्तूवर बाह्य असंतुलित बल न लागेपर्यंत ती विश्रांतीत किंवा सरळ रेषेत समान वेगाने ठेवत राहते. यालाच जडत्वाचा नियम म्हणतात. बस अचानक थांबल्यास उभे प्रवासी पुढे झुकण्याची भावना घेतात.`
+        : `${introduction} Newton's first law states that an object remains at rest or moves at constant velocity in a straight line unless acted on by a net external force. This is the law of inertia. Example: when a bus stops suddenly, standing passengers tend to move forward.`
+  }
+  if (/photosynthesis/i.test(normalized)) {
+    return `${introduction} Photosynthesis is the process by which green plants use light energy to convert carbon dioxide and water into glucose and oxygen. Overall: 6CO2 + 6H2O + light -> C6H12O6 + 6O2.`
+  }
+  if (/\b(speed)\b/i.test(normalized) && !/\bspeed of light\b/i.test(normalized)) {
+    return `${introduction} Speed is the distance travelled per unit time. Formula: speed = distance / time. Its SI unit is metre per second (m/s).`
+  }
+  if (/velocity/i.test(normalized)) {
+    return `${introduction} Velocity is the displacement of an object per unit time and includes direction. Formula: velocity = displacement / time. Its SI unit is metre per second (m/s).`
+  }
+  if (/acceleration/i.test(normalized)) {
+    return `${introduction} Acceleration is the rate of change of velocity with time. Formula: a = (v - u) / t. Its SI unit is metre per second squared (m/s²).`
+  }
+  if (/force/i.test(normalized)) {
+    return `${introduction} Force is an interaction that can change an object's state of motion or shape. According to Newton's second law, F = ma, where m is mass and a is acceleration. The SI unit is the newton (N).`
+  }
+  if (/energy/i.test(normalized)) {
+    return `${introduction} Energy is the capacity to do work. Its SI unit is the joule (J). Common forms include kinetic, potential, thermal, electrical and chemical energy.`
+  }
+  const questionHint = text.length > 120 ? `${text.slice(0, 117)}...` : text
+  return `${introduction} I can give a basic starting explanation for "${questionHint}", but I could not verify a more detailed answer in time. Break the topic into its definition, formula or principle, one worked example, and two common mistakes; consult NCERT or the official board textbook for the complete syllabus explanation.`
+}
+
 const webSearchCache = new Map()
 
 function needsLiveWebSearch(question) {
-  return /\b(current|latest|today|now|recent|news|update|202[4-9]|202[0-9]{2}|cutoff|counselling|counseling|admission|eligibility|official|notification|deadline|exam date|syllabus change)\b/i.test(question)
+  return /\S/.test(String(question || '').trim())
 }
 
 function responseTokenBudget(question, mode, liveSearchUsed) {
@@ -898,13 +935,14 @@ async function findWebResults(query) {
   const cached = webSearchCache.get(key)
   if (cached && cached.expiresAt > Date.now()) return cached.value
 
+  const academicQuery = `${query} official NCERT CBSE Maharashtra board syllabus textbook`
   const searches = []
-  if (googleSearchApiKey && googleSearchEngineId) searches.push(['Google', searchGoogle(query)])
-  if (bingSearchApiKey) searches.push(['Bing', searchBing(query)])
-  if (braveSearchApiKey) searches.push(['Brave', searchBrave(query)])
-  searches.push(['Bing', searchBingPublic(query)])
+  if (googleSearchApiKey && googleSearchEngineId) searches.push(['Google', searchGoogle(academicQuery)])
+  if (bingSearchApiKey) searches.push(['Bing', searchBing(academicQuery)])
+  if (braveSearchApiKey) searches.push(['Brave', searchBrave(academicQuery)])
+  searches.push(['Bing', searchBingPublic(academicQuery)])
   searches.push(['Wikipedia', searchWikipedia(query)])
-  searches.push(['DuckDuckGo', searchDuckDuckGo(query)])
+  searches.push(['DuckDuckGo', searchDuckDuckGo(academicQuery)])
 
   const outcomes = await Promise.allSettled(searches.map(([, search]) => search))
   let results = null
@@ -927,6 +965,9 @@ async function findWebResults(query) {
     } catch {
       return false
     }
+  }).sort((left, right) => {
+    const officialDomains = /(ncert\.nic\.in|cbse\.gov\.in|cbseacademic\.nic\.in|nta\.ac\.in|mahahsscboard\.in|ac\.in|gov\.in)/i
+    return Number(officialDomains.test(right.url)) - Number(officialDomains.test(left.url))
   }).slice(0, 5)
   const value = { results, provider }
   webSearchCache.set(key, { expiresAt: Date.now() + 30 * 60 * 1000, value })
@@ -936,7 +977,9 @@ async function findWebResults(query) {
 async function generateAiResponse(profile, tasks, messages, mode, language, webSearch = true, onToken = null, safetyLevel = 0) {
   const system = [
     `Nexora AI for a ${profile.classLevel || 'student'} preparing for ${profile.exam || 'NEET, MHT-CET, JEE or Board examinations'}.`,
-    `Answer directly and completely in ${language || 'English'}, using concise sections and examples when helpful.`,
+    `Answer directly and completely in ${language || 'English'}, using clear sections, definitions, formulae, worked examples, steps, units and a short self-check when helpful.`,
+    'Cover all essential parts of an academic concept, but keep the response suitable to the student’s class and syllabus. Explain prerequisites, core idea, equations or rules, applications, common mistakes and revision points.',
+    'Prefer NCERT, CBSE, Maharashtra State Board, NTA, JEE, NEET and official examination-board sources for academic and exam guidance.',
     'Before answering, reason carefully and verify the answer internally. State assumptions clearly and distinguish confirmed facts from estimates.',
     'Use a short example or self-check when useful. Never invent facts, scores, ranks, cutoffs, dates or past-year questions.',
     'For numerical or multi-step work, show the relevant steps and check the final result. Preserve units and do not round unless the question asks for rounding.',
@@ -980,7 +1023,7 @@ async function generateAiResponse(profile, tasks, messages, mode, language, webS
 
   if (!aiApiKey) {
     const ollamaController = new AbortController()
-    const ollamaTimeout = setTimeout(() => ollamaController.abort(), 6500)
+    const ollamaTimeout = setTimeout(() => ollamaController.abort(), 9800)
     try {
       const ollamaResponse = await fetch(`${ollamaApiUrl}/api/chat`, {
         method: 'POST',
@@ -1063,28 +1106,51 @@ async function generateAiResponse(profile, tasks, messages, mode, language, webS
         webProvider,
       }
     } catch (error) {
-      if (error instanceof HttpError) throw error
       if (error.name === 'AbortError') {
         console.error('Ollama request timed out.')
-        throw new HttpError(504, 'Ollama took too long to answer. Try again after the model finishes loading.')
+      } else {
+        console.error('Could not complete Ollama answer:', error.message)
       }
-      console.error('Could not connect to Ollama:', error.message)
-      throw new HttpError(503, `Could not connect to Ollama. Check that the local model service is running. (${error.message})`)
+      return {
+        text: conciseFallbackAnswer(latestQuestion, language, normalizedMode),
+        inputTokens: countTokens(providerMessages),
+        outputTokens: 80,
+        sources: webSources,
+        webProvider,
+      }
     } finally {
       clearTimeout(ollamaTimeout)
     }
   }
 
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 6500)
+  const timeout = setTimeout(() => controller.abort(), 6000)
+  const nativeProvider = aiApiUrl.includes('generativelanguage.googleapis.com')
+    && !aiApiUrl.includes('/openai/')
   try {
-    const response = await fetch(aiApiUrl, {
+    const response = await fetch(nativeProvider
+      ? `${aiApiUrl}${aiApiUrl.includes('?') ? '&' : '?'}key=${encodeURIComponent(aiApiKey)}`
+      : aiApiUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${aiApiKey}`,
+        ...(nativeProvider ? {} : { Authorization: `Bearer ${aiApiKey}` }),
       },
-      body: JSON.stringify({
+      body: JSON.stringify(nativeProvider ? {
+        systemInstruction: {
+          parts: [{ text: providerMessages.find(message => message.role === 'system')?.content || '' }],
+        },
+        contents: providerMessages
+          .filter(message => message.role !== 'system')
+          .map(message => ({
+            role: message.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: typeof message.content === 'string' ? message.content : JSON.stringify(message.content) }],
+          })),
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: responseBudget,
+        },
+      } : {
         model: aiModel,
         temperature: 0.4,
         max_tokens: responseBudget,
@@ -1098,7 +1164,13 @@ async function generateAiResponse(profile, tasks, messages, mode, language, webS
       throw new HttpError(502, 'The AI provider could not answer right now. Please try again or request human mentor help.')
     }
     const payload = await response.json()
-    const choiceContent = payload?.choices?.[0]?.message?.content
+    const nativeText = nativeProvider
+      ? (payload?.candidates?.[0]?.content?.parts || [])
+          .map(part => typeof part?.text === 'string' ? part.text : '')
+          .filter(Boolean)
+          .join('\n')
+      : ''
+    const choiceContent = nativeProvider ? nativeText : payload?.choices?.[0]?.message?.content
     const arrayContent = Array.isArray(choiceContent)
       ? choiceContent.map(part => typeof part === 'string' ? part : part?.text || '').filter(Boolean).join('\n')
       : ''
@@ -1106,9 +1178,57 @@ async function generateAiResponse(profile, tasks, messages, mode, language, webS
       ? choiceContent
       : arrayContent || payload?.output_text || ''
     if (!text) throw new HttpError(502, 'The AI provider returned an empty response.')
-    const inputTokens = Number(payload?.usage?.prompt_tokens) || countTokens(providerMessages)
-    const outputTokens = Number(payload?.usage?.completion_tokens) || countTokens([{ role: 'assistant', content: text }])
+    const inputTokens = nativeProvider
+      ? Number(payload?.usageMetadata?.promptTokenCount) || countTokens(providerMessages)
+      : Number(payload?.usage?.prompt_tokens) || countTokens(providerMessages)
+    const outputTokens = nativeProvider
+      ? Number(payload?.usageMetadata?.candidatesTokenCount) || countTokens([{ role: 'assistant', content: text }])
+      : Number(payload?.usage?.completion_tokens) || countTokens([{ role: 'assistant', content: text }])
     return { text: String(text).slice(0, 12000), inputTokens, outputTokens, sources: webSources, webProvider }
+  } catch (primaryError) {
+    if (nativeProvider) {
+      try {
+        const fallbackController = new AbortController()
+        const fallbackTimeout = setTimeout(() => fallbackController.abort(), 3000)
+        try {
+          const ollamaResponse = await fetch(`${ollamaApiUrl}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: ollamaResponseModel,
+              stream: false,
+              messages: providerMessages,
+              options: { temperature: 0.4, num_ctx: 4096, num_predict: responseBudget },
+            }),
+            signal: fallbackController.signal,
+          })
+          if (ollamaResponse.ok) {
+            const payload = await ollamaResponse.json()
+            const text = payload?.message?.content || payload?.response || ''
+            if (text) {
+              return {
+                text: String(text).slice(0, 12000),
+                inputTokens: Number(payload?.prompt_eval_count) || countTokens(providerMessages),
+                outputTokens: Number(payload?.eval_count) || countTokens([{ role: 'assistant', content: text }]),
+                sources: webSources,
+                webProvider,
+              }
+            }
+          }
+        } finally {
+          clearTimeout(fallbackTimeout)
+        }
+      } catch (fallbackError) {
+        console.error('AI provider and local fallback failed:', primaryError.message, fallbackError.message)
+      }
+    }
+    return {
+      text: conciseFallbackAnswer(latestQuestion, language, normalizedMode),
+      inputTokens: countTokens(providerMessages),
+      outputTokens: 80,
+      sources: webSources,
+      webProvider,
+    }
   } finally {
     clearTimeout(timeout)
   }
@@ -1323,8 +1443,22 @@ async function handleApi(request, response, url) {
   const method = request.method || 'GET'
   const pathname = url.pathname
   if (method === 'GET' && pathname === '/api/health') {
+    let providerConfigured = Boolean(aiApiKey)
+    if (!aiApiKey) {
+      try {
+        const ollamaCheck = await fetch(`${ollamaApiUrl}/api/tags`, { signal: AbortSignal.timeout(1000) })
+        if (ollamaCheck.ok) {
+          const models = await ollamaCheck.json()
+          providerConfigured = Array.isArray(models?.models)
+            && models.models.some(model => model.name === ollamaResponseModel || model.model === ollamaResponseModel)
+        }
+      } catch {
+        providerConfigured = false
+      }
+    }
     sendJson(response, 200, {
       ok: true,
+      providerConfigured,
       aiProvider: aiApiKey ? 'api-key' : 'ollama',
       aiModel: aiApiKey ? aiModel : ollamaResponseModel,
     })
@@ -1336,6 +1470,53 @@ async function handleApi(request, response, url) {
   if (method === 'GET' && pathname === '/api/public/stats') {
     const count = db.prepare('SELECT COUNT(*) AS count FROM enquiries').get().count
     sendJson(response, 200, { enquiryCount: count })
+    return
+  }
+
+  if (method === 'POST' && pathname === '/api/guide/answer') {
+    const ip = request.socket.remoteAddress || 'unknown'
+    checkRateLimit(`public-guide:${ip}`, 20, 15 * 60 * 1000)
+    const body = await readJsonBody(request, 16 * 1024)
+    const message = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : ''
+    const language = ['English', 'Hindi', 'Marathi'].includes(body.language) ? body.language : 'English'
+    if (!message) throw new HttpError(400, 'Enter a Class 11 or 12 concept or study question.')
+    const safety = classifyAiSafety(message)
+    if (safety.level > 0) {
+      sendJson(response, 200, {
+        answer: aiSafetyResponse(language, safety.level),
+        sources: [],
+        safetyLevel: safety.level,
+      })
+      return
+    }
+    const moderate = moderateAiText(message)
+    if (moderate.blocked) {
+      sendJson(response, 200, { answer: moderate.message, sources: [], blocked: true })
+      return
+    }
+    try {
+      const result = await Promise.race([
+        generateAiResponse({
+          classLevel: 'Class 11 or 12',
+          exam: 'NEET, MHT-CET, JEE or Board examinations',
+        }, [], [{ role: 'user', content: message }], 'tutor', language, body.webSearch !== false),
+        new Promise((_, reject) => setTimeout(
+          () => reject(new HttpError(504, 'Nexora Guide reached its response-time limit. Please try a shorter or more specific question.')),
+          aiResponseTimeoutMs,
+        )),
+      ])
+      sendJson(response, 200, {
+        answer: result.text,
+        sources: result.sources || [],
+        webProvider: result.webProvider || '',
+      })
+    } catch (answerError) {
+      sendJson(response, 200, {
+        answer: conciseFallbackAnswer(message, language, 'tutor'),
+        sources: [],
+        fallback: true,
+      })
+    }
     return
   }
 
@@ -1445,177 +1626,19 @@ async function handleApi(request, response, url) {
   }
 
   if (method === 'GET' && pathname === '/api/student/ai/status') {
-    const session = sessionFor(request, 'student')
-    const safetyLock = db.prepare('SELECT created_at FROM student_ai_safety_locks WHERE email = ?').get(session.email)
-    let ollamaConfigured = false
-    if (!aiApiKey) {
-      try {
-        const ollamaCheck = await fetch(`${ollamaApiUrl}/api/tags`, { signal: AbortSignal.timeout(1500) })
-        if (ollamaCheck.ok) {
-          const tags = await ollamaCheck.json()
-          ollamaConfigured = Array.isArray(tags?.models) && tags.models.some(model => model.name === ollamaResponseModel || model.model === ollamaResponseModel)
-        }
-      } catch {
-        ollamaConfigured = false
-      }
-    }
-    sendJson(response, 200, {
-      enabled: true,
-      providerConfigured: Boolean(aiApiKey) || ollamaConfigured,
-      model: aiApiKey ? aiModel : ollamaConfigured ? ollamaResponseModel : 'No model configured',
-      webSearchEnabled: Boolean(googleSearchApiKey || bingSearchApiKey || braveSearchApiKey) || true,
-      webSearchProvider: googleSearchApiKey && googleSearchEngineId ? 'Google' : bingSearchApiKey ? 'Bing' : braveSearchApiKey ? 'Brave' : 'Public Bing + Wikipedia',
-      aiLocked: Boolean(safetyLock),
-      aiLockCreatedAt: safetyLock?.created_at || null,
-      usage: aiUsageFor(session.email),
-    })
-    return
+    throw new HttpError(403, 'The AI assistant is available from the mentor and admin dashboards only.')
   }
 
   if (method === 'GET' && pathname === '/api/student/ai/conversations') {
-    const session = sessionFor(request, 'student')
-    const safetyLock = db.prepare('SELECT 1 FROM student_ai_safety_locks WHERE email = ?').get(session.email)
-    const rows = db.prepare(`
-      SELECT id, title, mode, messages, bookmarked, locked, lock_reason, created_at, updated_at
-      FROM ai_conversations WHERE email = ? ORDER BY updated_at DESC LIMIT 50
-    `).all(session.email)
-    const conversations = rows.map(row => ({
-      id: row.id,
-      title: row.title,
-      mode: row.mode,
-      messages: Array.isArray(storedJson(row.messages, 'AI conversation')) ? storedJson(row.messages, 'AI conversation') : [],
-      bookmarked: Boolean(row.bookmarked),
-      locked: Boolean(row.locked || safetyLock),
-      lockReason: safetyLock ? 'safety_support' : row.lock_reason,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    }))
-    sendJson(response, 200, { conversations, aiLocked: Boolean(safetyLock) })
-    return
+    throw new HttpError(403, 'The AI assistant is available from the mentor and admin dashboards only.')
   }
 
   if (method === 'POST' && pathname === '/api/student/ai/chat') {
-    const session = sessionFor(request, 'student')
-    requireStudentAiUnlocked(session.email)
-    const body = await readJsonBody(request, 32 * 1024)
-    const message = typeof body.message === 'string' ? body.message.trim().slice(0, 5000) : ''
-    const mode = typeof body.mode === 'string' ? body.mode : 'tutor'
-    const language = ['English', 'Hindi', 'Marathi'].includes(body.language) ? body.language : 'English'
-    if (!message) throw new HttpError(400, 'Enter a question or study request.')
-    const requestedConversationId = typeof body.conversationId === 'string' && /^[a-f0-9]{32}$/.test(body.conversationId)
-      ? body.conversationId : ''
-    const conversationId = requestedConversationId || randomBytes(16).toString('hex')
-    const existing = db.prepare('SELECT * FROM ai_conversations WHERE id = ?').get(conversationId)
-    if (existing && existing.email !== session.email) throw new HttpError(404, 'Conversation not found.')
-    if (existing?.locked) throw new HttpError(423, 'This conversation is locked pending human review.')
+    throw new HttpError(403, 'The AI assistant is available from the mentor and admin dashboards only.')
+  }
 
-    const safetyClassification = classifyAiSafety(message)
-    if (safetyClassification.level > 0) {
-      const answer = aiSafetyResponse(language, safetyClassification.level)
-      const warningConversation = existing ? storedJson(existing.messages, 'AI conversation') : []
-      const conversation = Array.isArray(warningConversation) ? warningConversation : []
-      conversation.push({ role: 'user', content: message }, { role: 'assistant', content: answer })
-      const now = new Date().toISOString()
-      db.prepare(`
-        INSERT INTO ai_conversations (id, email, title, mode, messages, bookmarked, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET title = excluded.title, mode = excluded.mode, messages = excluded.messages, updated_at = excluded.updated_at
-      `).run(conversationId, session.email, existing?.title || message.slice(0, 80) || 'Safety support',
-        mode, JSON.stringify(conversation), existing ? existing.bookmarked : 0, now, now)
-      sendJson(response, 200, {
-        conversationId,
-        answer,
-        blocked: false,
-        warningOnly: true,
-        warningLevel: safetyClassification.level,
-        safetyCategory: safetyClassification.category,
-        confidence: safetyClassification.confidence,
-        escalationAvailable: true,
-      })
-      return
-    }
-
-    const moderate = moderateAiText(message)
-    if (moderate.blocked) {
-      sendJson(response, 200, {
-        blocked: true,
-        reason: moderate.reason,
-        answer: moderate.message,
-        escalationAvailable: true,
-      })
-      return
-    }
-    const usage = aiUsageFor(session.email)
-    if (usage.dayCount >= usage.dayLimit || usage.monthCount >= usage.monthLimit) {
-      throw new HttpError(429, 'This account has reached its AI usage limit. Ask a human mentor or try again after the reset period.')
-    }
-    checkRateLimit(`ai-chat:${session.email}`, 20, 15 * 60 * 1000)
-
-    let conversation
-    if (existing) {
-      const savedMessages = storedJson(existing.messages, 'AI conversation')
-      conversation = Array.isArray(savedMessages) ? savedMessages : []
-    } else {
-      conversation = []
-    }
-    conversation.push({ role: 'user', content: message })
-    const profile = profileFor(session.email)
-    const webSearch = body.webSearch !== false
-    response.writeHead(200, {
-      'Cache-Control': 'no-store',
-      'Content-Type': 'text/event-stream; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'same-origin',
-      'X-Accel-Buffering': 'no',
-    })
-    const sendEvent = (event, data) => response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
-    sendEvent('meta', { conversationId })
-    try {
-      const result = await Promise.race([
-        generateAiResponse(profile, tasksFor(session.email), conversation, mode, language, webSearch, token => {
-          sendEvent('token', { token })
-        }, safetyClassification.level),
-        new Promise((_, reject) => setTimeout(() => reject(new HttpError(504, 'Nexora AI reached its 8-second response limit. Please try a shorter question or use human mentor help.')), aiResponseTimeoutMs)),
-      ])
-      conversation.push({ role: 'assistant', content: result.text })
-      const title = typeof body.title === 'string' && body.title.trim()
-        ? body.title.trim().slice(0, 150)
-        : conversation.find(item => item.role === 'user')?.content?.slice(0, 80) || 'Nexora AI conversation'
-      const now = new Date().toISOString()
-      const estimatedCost = Math.round((result.inputTokens + result.outputTokens) * 0.000002 * 1000000) / 1000000
-      inTransaction(() => {
-        const current = db.prepare('SELECT email, locked, updated_at FROM ai_conversations WHERE id = ?').get(conversationId)
-        if (current && current.email !== session.email) throw new HttpError(404, 'Conversation not found.')
-        if (current?.locked) throw new HttpError(423, 'This conversation is locked pending human review.')
-        if (existing && (!current || current.updated_at !== existing.updated_at)) {
-          throw new HttpError(409, 'This conversation changed while the response was being prepared. Refresh it and try again.')
-        }
-        if (!existing && current) throw new HttpError(409, 'This conversation already exists. Refresh it and try again.')
-        db.prepare(`
-          INSERT INTO ai_conversations (id, email, title, mode, messages, bookmarked, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-          ON CONFLICT(id) DO UPDATE SET title = excluded.title, mode = excluded.mode, messages = excluded.messages, updated_at = excluded.updated_at
-        `).run(conversationId, session.email, title, mode, JSON.stringify(conversation), existing ? existing.bookmarked : 0, now, now)
-        db.prepare(`
-          INSERT INTO ai_usage (id, email, action, input_tokens, output_tokens, estimated_cost, created_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?)
-        `).run(randomBytes(16).toString('hex'), session.email, mode, result.inputTokens, result.outputTokens, estimatedCost, now)
-      })
-      sendEvent('done', {
-        conversationId,
-        answer: result.text,
-        blocked: false,
-        providerConfigured: true,
-        sources: result.sources || [],
-        webProvider: result.webProvider || '',
-        warningLevel: safetyClassification.level,
-        usage: aiUsageFor(session.email),
-      })
-    } catch (streamError) {
-      sendEvent('error', { error: streamError.message || 'The AI response could not be completed.' })
-    }
-    response.end()
-    return
+  if (pathname.startsWith('/api/student/ai/')) {
+    throw new HttpError(403, 'The AI assistant is available from the mentor and admin dashboards only.')
   }
 
   const aiConversationMatch = pathname.match(/^\/api\/student\/ai\/conversations\/([a-f0-9]{32})$/)

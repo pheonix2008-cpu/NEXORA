@@ -660,8 +660,8 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
     <section className="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title">
       <header className="admin-topbar">
         <div className="admin-heading">
-          <span className="admin-heading-icon"><ShieldCheck size={20}/></span>
-          <div><span>NEXORA</span><h2 id="admin-title">Admin dashboard</h2></div>
+          <img className="portal-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora"/>
+          <div><h2 id="admin-title">Admin dashboard</h2></div>
         </div>
         <button className="admin-icon-button" type="button" onClick={closeDashboard} aria-label="Close admin dashboard"><X size={20}/></button>
       </header>
@@ -824,7 +824,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
                 <div className="admin-student-heading"><div><h4>AI model settings</h4><span>Server environment configuration</span></div></div>
                 <div className="admin-student-fields">
                   <span><small>Provider</small>{aiData.settings.providerConfigured ? 'Connected provider' : 'Local guided mode'}</span>
-                  <span><small>Model</small>{aiData.settings.model}</span>
+                  <span><small>Model</small>Configured AI model</span>
                   <span><small>Student limits</small>{aiData.settings.dailyLimitPerStudent}/day · {aiData.settings.monthlyLimitPerStudent}/month</span>
                 </div>
               </div>

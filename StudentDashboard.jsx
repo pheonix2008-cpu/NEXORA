@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apiRequest } from './api'
 import StudentModules from './StudentModules'
-import NexoraAI from './NexoraAI'
-import NexoraMascot from './NexoraMascot'
 import {
   ArrowLeft,
   Bell,
   BookOpen,
-  BrainCircuit,
   CalendarDays,
   Check,
   ChevronRight,
@@ -51,7 +48,6 @@ const initialProfile = {
 const navigation = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, available: true },
   { id: 'profile', label: 'My profile', icon: UserRound, available: true },
-  { id: 'assistant', label: 'AI study assistant', icon: BrainCircuit, available: true },
   { id: 'planner', label: 'Study planner', icon: CalendarDays, available: true },
   { id: 'progress', label: 'Academic progress', icon: TrendingUp, available: true },
   { id: 'tests', label: 'Mock tests', icon: ClipboardList, available: true },
@@ -104,7 +100,6 @@ function StudentDashboard({ onClose }) {
   const [studentEmail, setStudentEmail] = useState('')
   const [loginError, setLoginError] = useState('')
   const [activePage, setActivePage] = useState('overview')
-  const [mascotQuestion, setMascotQuestion] = useState('')
   const [profile, setProfile] = useState(initialProfile)
   const [tasks, setTasks] = useState([])
   const [profileDraft, setProfileDraft] = useState(profile)
@@ -300,7 +295,7 @@ function StudentDashboard({ onClose }) {
     return <div className="student-dashboard-overlay">
       <section className="student-access-card" role="dialog" aria-modal="true" aria-labelledby="student-access-title">
         <button className="student-close-button" type="button" onClick={closeDashboard} aria-label="Return to Nexora"><X size={20}/></button>
-        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.png?v=2" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
+        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
         <div className="student-access-icon"><GraduationCap size={27}/></div>
         <span className="student-eyebrow">YOUR ACADEMIC COMMAND CENTRE</span>
         <h1 id="student-access-title">Student access</h1>
@@ -316,7 +311,6 @@ function StudentDashboard({ onClose }) {
         <div className="student-demo-notice"><ShieldCheck size={17}/><span>The permanent student access code remains active until it is changed in the server settings. Sign-out or server restart does not change the code.</span></div>
         <button type="button" className="student-back-link" onClick={closeDashboard}><ArrowLeft size={15}/> Back to Nexora</button>
       </section>
-      <NexoraMascot context="student-entry" onAction={closeDashboard}/>
     </div>
   }
 
@@ -325,7 +319,7 @@ function StudentDashboard({ onClose }) {
   return <div className="student-dashboard-overlay">
     <div className="student-dashboard">
       <aside className="student-sidebar">
-        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.png?v=2" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
+        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
         <div className="student-nav-caption">STUDENT SPACE</div>
         <nav className="student-nav" aria-label="Student dashboard">
           {navigation.map(({ id, label, icon: Icon, available }) => <button key={id} type="button" className={activePage === id ? 'active' : ''} onClick={() => setActivePage(id)}>
@@ -428,15 +422,10 @@ function StudentDashboard({ onClose }) {
             </div>
           </section>}
 
-          {activePage === 'assistant' && <NexoraAI profile={profile} tasks={tasks} initialQuestion={mascotQuestion} onBack={() => setActivePage('overview')}/>}
-          {!['overview', 'profile', 'planner', 'assistant'].includes(activePage) && <StudentModules page={activePage} profile={profile} onThemeChange={setStudentTheme}/>}
+          {!['overview', 'profile', 'planner'].includes(activePage) && <StudentModules page={activePage} profile={profile} onThemeChange={setStudentTheme}/>}
         </main>
       </div>
     </div>
-    <NexoraMascot context="student" onAction={prompt => {
-      setMascotQuestion(prompt)
-      setActivePage('assistant')
-    }}/>
   </div>
 }
 

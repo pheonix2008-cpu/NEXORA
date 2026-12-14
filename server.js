@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { createReadStream, existsSync, mkdirSync } from 'node:fs'
 import { stat } from 'node:fs/promises'
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { dirname, extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
@@ -13,6 +13,7 @@ const host = process.env.HOST || '127.0.0.1'
 const vercelRuntime = Boolean(process.env.VERCEL)
 const databasePath = resolve(process.env.DB_PATH || (vercelRuntime ? '/tmp/nexora.sqlite' : join(root, 'data', 'nexora.sqlite')))
 const maxBodyBytes = 16 * 1024
+const maxStudentMigrationBytes = 64 * 1024 * 1024
 const maxModuleRecordBytes = 256 * 1024
 const studentCookie = 'nexora_student_session'
 const adminCookie = 'nexora_admin_session'
@@ -442,6 +443,33 @@ async function readJsonBody(request, bodyLimit = maxBodyBytes) {
   }
 }
 
+function signedSessionSecret() {
+  return process.env.SESSION_SECRET
+    || `${adminPassword}:${mentorPassword}:${accessCode}`
+}
+
+function signedSessionToken(payload) {
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
+  const signature = createHmac('sha256', signedSessionSecret()).update(encoded).digest('base64url')
+  return `${encoded}.${signature}`
+}
+
+function readSignedSessionToken(token) {
+  const separator = token.lastIndexOf('.')
+  if (separator < 1) return null
+  const encoded = token.slice(0, separator)
+  const signature = token.slice(separator + 1)
+  const expected = createHmac('sha256', signedSessionSecret()).update(encoded).digest('base64url')
+  if (signature.length !== expected.length) return null
+  if (!timingSafeEqual(Buffer.from(signature), Buffer.from(expected))) return null
+  try {
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'))
+    return payload && typeof payload === 'object' ? payload : null
+  } catch {
+    return null
+  }
+}
+
 function requireSameOrigin(request) {
   const origin = request.headers.origin
   if (!origin) return
@@ -461,6 +489,18 @@ function sessionFor(request, role) {
   if (role === 'mentor') {
     const token = parseCookies(request.headers.cookie)[mentorCookie]
     if (!token) throw new HttpError(401, 'Please sign in again.')
+    if (vercelRuntime) {
+      const signed = readSignedSessionToken(token)
+      if (!signed || signed.role !== 'mentor' || !signed.mentorId || signed.expiresAt <= Date.now()) {
+        throw new HttpError(401, 'Please sign in again.')
+      }
+      const mentor = db.prepare(`
+        SELECT 1 FROM admin_content
+        WHERE id = ? AND module = 'mentors' AND published = 1
+      `).get(signed.mentorId)
+      if (!mentor) throw new HttpError(401, 'This mentor account is no longer active.')
+      return { email: signed.mentorId, role, expires_at: signed.expiresAt }
+    }
     const tokenHash = hashToken(token)
     const session = db.prepare('SELECT mentor_id, expires_at FROM mentor_sessions WHERE token_hash = ?').get(tokenHash)
     if (!session || session.expires_at <= Date.now()) {
@@ -480,6 +520,21 @@ function sessionFor(request, role) {
   const cookieName = role === 'admin' ? adminCookie : studentCookie
   const token = parseCookies(request.headers.cookie)[cookieName]
   if (!token) throw new HttpError(401, 'Please sign in again.')
+  if (vercelRuntime) {
+    const signed = readSignedSessionToken(token)
+    if (!signed || signed.role !== role || !signed.email || signed.expiresAt <= Date.now()) {
+      throw new HttpError(401, 'Please sign in again.')
+    }
+    if (role === 'student' && !db.prepare(`
+      SELECT 1 FROM students
+      WHERE email = ? AND EXISTS (
+        SELECT 1 FROM enquiries WHERE email = students.email AND status = 'approved'
+      )
+    `).get(signed.email)) {
+      throw new HttpError(401, 'This enquiry is no longer active.')
+    }
+    return { email: signed.email, role, expires_at: signed.expiresAt }
+  }
   const session = db.prepare('SELECT email, role, expires_at FROM sessions WHERE token_hash = ?').get(hashToken(token))
   if (!session || session.role !== role || session.expires_at <= Date.now()) {
     db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token))
@@ -506,6 +561,11 @@ function requireStudentAiUnlocked(email) {
 }
 
 function createSession(email, role, cookieName) {
+  if (vercelRuntime) {
+    const expiresAt = Date.now() + sessionDurationMs
+    const token = signedSessionToken({ email, role, expiresAt })
+    return cookieHeader(cookieName, token, Math.floor(sessionDurationMs / 1000))
+  }
   const token = randomBytes(32).toString('base64url')
   const expiresAt = Date.now() + sessionDurationMs
   db.prepare('INSERT INTO sessions (token_hash, email, role, expires_at) VALUES (?, ?, ?, ?)')
@@ -514,6 +574,11 @@ function createSession(email, role, cookieName) {
 }
 
 function createMentorSession(mentorId) {
+  if (vercelRuntime) {
+    const expiresAt = Date.now() + sessionDurationMs
+    const token = signedSessionToken({ mentorId, role: 'mentor', expiresAt })
+    return cookieHeader(mentorCookie, token, Math.floor(sessionDurationMs / 1000))
+  }
   const token = randomBytes(32).toString('base64url')
   const expiresAt = Date.now() + sessionDurationMs
   db.prepare('INSERT INTO mentor_sessions (token_hash, mentor_id, expires_at) VALUES (?, ?, ?)')
@@ -2000,6 +2065,145 @@ async function handleApi(request, response, url) {
     const token = parseCookies(request.headers.cookie)[adminCookie]
     if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ? AND role = ?').run(hashToken(token), 'admin')
     sendJson(response, 200, { ok: true }, { 'Set-Cookie': clearCookieHeader(adminCookie) })
+    return
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/students/import') {
+    sessionFor(request, 'admin')
+    const body = await readJsonBody(request, maxStudentMigrationBytes)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw new HttpError(400, 'The migration payload must be a JSON object.')
+    }
+    const approvedEmails = new Set(
+      db.prepare("SELECT email FROM enquiries WHERE status = 'approved'")
+        .all()
+        .map(row => cleanEmail(row.email))
+    )
+    for (const row of Array.isArray(body.enquiries) ? body.enquiries : []) {
+      if (row?.status === 'approved') approvedEmails.add(cleanEmail(row.email))
+    }
+    const allowedEmail = email => typeof email === 'string' && approvedEmails.has(cleanEmail(email))
+    const now = new Date().toISOString()
+    let imported = {}
+    inTransaction(() => {
+      imported.students = 0
+      for (const row of Array.isArray(body.students) ? body.students : []) {
+        if (!allowedEmail(row.email)) continue
+        db.prepare(`
+          INSERT INTO students (email, display_email, created_at)
+          VALUES (?, ?, ?)
+          ON CONFLICT(email) DO UPDATE SET display_email = excluded.display_email
+        `).run(cleanEmail(row.email), String(row.displayEmail || row.display_email || row.email).trim(), String(row.createdAt || row.created_at || now))
+        imported.students += 1
+      }
+      imported.enquiries = 0
+      for (const row of Array.isArray(body.enquiries) ? body.enquiries : []) {
+        if (!allowedEmail(row.email) || row.status !== 'approved') continue
+        db.prepare(`
+          INSERT OR REPLACE INTO enquiries
+            (id, email, name, phone, class_level, exam, city, goal, consent, created_at, status)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')
+        `).run(
+          Number(row.id) || 0,
+          cleanEmail(row.email),
+          String(row.name || '').trim(),
+          String(row.phone || '').trim(),
+          String(row.classLevel || row.class_level || '').trim(),
+          String(row.exam || '').trim(),
+          String(row.city || '').trim(),
+          String(row.goal || '').trim(),
+          row.consent === true || row.consent === 1 ? 1 : 0,
+          String(row.createdAt || row.created_at || now),
+        )
+        imported.enquiries += 1
+      }
+      imported.profiles = 0
+      for (const row of Array.isArray(body.profiles) ? body.profiles : []) {
+        if (!allowedEmail(row.email)) continue
+        db.prepare(`
+          INSERT INTO student_profiles (email, data) VALUES (?, ?)
+          ON CONFLICT(email) DO UPDATE SET data = excluded.data
+        `).run(cleanEmail(row.email), JSON.stringify(row.data || {}))
+        imported.profiles += 1
+      }
+      imported.tasks = 0
+      for (const row of Array.isArray(body.tasks) ? body.tasks : []) {
+        if (!allowedEmail(row.email) || typeof row.id !== 'string') continue
+        db.prepare(`
+          INSERT INTO student_tasks (id, email, title, subject, due_date, done, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            title = excluded.title, subject = excluded.subject, due_date = excluded.due_date,
+            done = excluded.done, created_at = excluded.created_at
+        `).run(
+          row.id,
+          cleanEmail(row.email),
+          String(row.title || '').trim(),
+          String(row.subject || '').trim(),
+          String(row.dueDate || row.due_date || ''),
+          row.done === true || row.done === 1 ? 1 : 0,
+          String(row.createdAt || row.created_at || now),
+        )
+        imported.tasks += 1
+      }
+      imported.moduleRecords = 0
+      for (const row of Array.isArray(body.moduleRecords) ? body.moduleRecords : []) {
+        if (!allowedEmail(row.email) || typeof row.id !== 'string') continue
+        db.prepare(`
+          INSERT INTO student_module_records (id, email, module, data, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            module = excluded.module, data = excluded.data, updated_at = excluded.updated_at
+        `).run(
+          row.id,
+          cleanEmail(row.email),
+          String(row.module || ''),
+          JSON.stringify(row.data || {}),
+          String(row.createdAt || row.created_at || now),
+          String(row.updatedAt || row.updated_at || now),
+        )
+        imported.moduleRecords += 1
+      }
+      imported.uploads = 0
+      for (const row of Array.isArray(body.uploads) ? body.uploads : []) {
+        if (!allowedEmail(row.email) || typeof row.id !== 'string') continue
+        let fileData = Buffer.alloc(0)
+        if (typeof row.fileDataBase64 === 'string') {
+          try { fileData = Buffer.from(row.fileDataBase64, 'base64') } catch { fileData = Buffer.alloc(0) }
+        }
+        db.prepare(`
+          INSERT INTO student_uploads (id, email, original_name, mime_type, size_bytes, file_data, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            original_name = excluded.original_name, mime_type = excluded.mime_type,
+            size_bytes = excluded.size_bytes, file_data = excluded.file_data
+        `).run(
+          row.id,
+          cleanEmail(row.email),
+          String(row.originalName || row.original_name || 'student-upload'),
+          String(row.mimeType || row.mime_type || 'application/octet-stream'),
+          fileData.length,
+          fileData,
+          String(row.createdAt || row.created_at || now),
+        )
+        imported.uploads += 1
+      }
+      imported.mentorAssignments = 0
+      for (const row of Array.isArray(body.mentorAssignments) ? body.mentorAssignments : []) {
+        if (!allowedEmail(row.studentEmail || row.student_email)) continue
+        db.prepare(`
+          INSERT INTO student_mentor_assignments (student_email, mentor_id, assigned_at)
+          VALUES (?, ?, ?)
+          ON CONFLICT(student_email) DO UPDATE SET mentor_id = excluded.mentor_id, assigned_at = excluded.assigned_at
+        `).run(
+          cleanEmail(row.studentEmail || row.student_email),
+          String(row.mentorId || row.mentor_id || ''),
+          String(row.assignedAt || row.assigned_at || now),
+        )
+        imported.mentorAssignments += 1
+      }
+    })
+    sendJson(response, 200, { ok: true, imported })
     return
   }
 

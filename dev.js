@@ -36,14 +36,17 @@ function configureAccessCodes() {
     writeFileSync(envPath, readFileSync(resolve(root, '.env.example'), 'utf8'), { mode: 0o600 })
   }
   process.loadEnvFile(envPath)
-
   let contents = readFileSync(envPath, 'utf8')
-  process.env.STUDENT_ACCESS_CODE = '4682'
-  process.env.ADMIN_PASSWORD = '8508'
-  process.env.MENTOR_PASSWORD = '2468'
-  contents = updateEnvValue(contents, 'STUDENT_ACCESS_CODE', '4682')
-  contents = updateEnvValue(contents, 'ADMIN_PASSWORD', '8508')
-  contents = updateEnvValue(contents, 'MENTOR_PASSWORD', '2468')
+  for (const [key, fallback] of [
+    ['STUDENT_ACCESS_CODE', '4682'],
+    ['ADMIN_PASSWORD', '8508'],
+    ['MENTOR_PASSWORD', '2468'],
+  ]) {
+    const current = String(process.env[key] || '').trim()
+    const value = /^\d{4}$/.test(current) ? current : fallback
+    process.env[key] = value
+    contents = updateEnvValue(contents, key, value)
+  }
   writeFileSync(envPath, contents, { mode: 0o600 })
 }
 

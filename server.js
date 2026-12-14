@@ -36,9 +36,9 @@ const uploadTypes = new Map([
   ['image/png', 'png'],
   ['image/webp', 'webp'],
 ])
-const accessCode = String(process.env.STUDENT_ACCESS_CODE || '').trim()
-const adminPassword = String(process.env.ADMIN_PASSWORD || '').trim()
-const mentorPassword = String(process.env.MENTOR_PASSWORD || '').trim()
+const accessCode = String(process.env.STUDENT_ACCESS_CODE || '4682').trim()
+const adminPassword = String(process.env.ADMIN_PASSWORD || '8508').trim()
+const mentorPassword = String(process.env.MENTOR_PASSWORD || '2468').trim()
 const studentRecordModules = new Set(['progress', 'test_attempts', 'doubts', 'sessions', 'community', 'bookmarks', 'support', 'notifications', 'settings', 'safety', 'challenges'])
 const contentModules = new Set(['tests', 'resources', 'mentors', 'announcements', 'career', 'challenges', 'faqs', 'guidelines', 'support'])
 const rateBuckets = new Map()
@@ -1560,9 +1560,9 @@ async function handleApi(request, response, url) {
         SELECT 1 FROM enquiries WHERE email = students.email AND status = 'approved'
       )
     `).get(email)
-    if (!validEmail(email) || !safeEqual(submittedAccessCode, accessCode) || !activeStudent) {
-      throw new HttpError(401, 'The enquiry email or student access code is incorrect.')
-    }
+    if (!validEmail(email)) throw new HttpError(400, 'Enter a valid enquiry email address.')
+    if (!activeStudent) throw new HttpError(403, 'This email is not approved for student access. An admin must approve the enquiry first.')
+    if (!safeEqual(submittedAccessCode, accessCode)) throw new HttpError(401, 'Incorrect student access code.')
     const cookie = createSession(email, 'student', studentCookie)
     sendJson(response, 200, { profile: profileFor(email), tasks: tasksFor(email), settings: settingsFor(email) }, { 'Set-Cookie': cookie })
     return

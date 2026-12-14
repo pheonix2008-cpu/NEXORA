@@ -10,7 +10,8 @@ const root = dirname(fileURLToPath(import.meta.url))
 const production = process.env.NODE_ENV === 'production'
 const port = Number(process.env.PORT || 3001)
 const host = process.env.HOST || '127.0.0.1'
-const databasePath = resolve(process.env.DB_PATH || join(root, 'data', 'nexora.sqlite'))
+const vercelRuntime = Boolean(process.env.VERCEL)
+const databasePath = resolve(process.env.DB_PATH || (vercelRuntime ? '/tmp/nexora.sqlite' : join(root, 'data', 'nexora.sqlite')))
 const maxBodyBytes = 16 * 1024
 const maxModuleRecordBytes = 256 * 1024
 const studentCookie = 'nexora_student_session'
@@ -330,6 +331,38 @@ function inTransaction(callback) {
     db.exec('ROLLBACK')
     throw error
   }
+}
+
+if (vercelRuntime) {
+  const vercelStudentEmail = cleanEmail(process.env.VERCEL_STUDENT_APPROVED_EMAIL || 'kaustubhrathi2008@gmail.com')
+  const vercelStudentName = String(process.env.VERCEL_STUDENT_APPROVED_NAME || 'Kaustubh Rathi').trim().slice(0, 150)
+  const vercelMentorEmail = cleanEmail(process.env.VERCEL_MENTOR_EMAIL || 'kaustubh.nexora@gmail.com')
+  const vercelMentorName = String(process.env.VERCEL_MENTOR_NAME || 'Nexora Mentor').trim().slice(0, 150)
+  const now = new Date().toISOString()
+  inTransaction(() => {
+    if (validEmail(vercelStudentEmail)) {
+      db.prepare('INSERT OR IGNORE INTO students (email, display_email, created_at) VALUES (?, ?, ?)')
+        .run(vercelStudentEmail, vercelStudentEmail, now)
+      db.prepare(`
+        INSERT OR IGNORE INTO enquiries
+          (email, name, phone, class_level, exam, city, goal, consent, created_at, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved')
+      `).run(vercelStudentEmail, vercelStudentName, '0000000000', 'Class 12', 'Not sure yet', '', 'Vercel deployment account', 1, now)
+    }
+    if (validEmail(vercelMentorEmail)) {
+      const mentorId = createHash('sha256').update(vercelMentorEmail).digest('hex').slice(0, 32)
+      db.prepare(`
+        INSERT OR IGNORE INTO admin_content (id, module, data, published, created_at, updated_at)
+        VALUES (?, 'mentors', ?, 1, ?, ?)
+      `).run(mentorId, JSON.stringify({
+        title: vercelMentorName,
+        description: 'Nexora mentor',
+        expertise: '',
+        qualifications: '',
+        contact: vercelMentorEmail,
+      }), now, now)
+    }
+  })
 }
 
 function sendJson(response, status, value, headers = {}) {
@@ -2350,7 +2383,7 @@ async function serveStatic(pathname, response) {
   createReadStream(target).pipe(response)
 }
 
-const server = createServer(async (request, response) => {
+export async function handleNexoraRequest(request, response) {
   try {
     const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`)
     if (url.pathname.startsWith('/api/')) {
@@ -2365,17 +2398,26 @@ const server = createServer(async (request, response) => {
     if (!response.headersSent) sendJson(response, status, { error: status === 500 ? 'The server could not complete this request.' : error.message })
     else response.destroy()
   }
-})
+}
 
-server.listen(port, host, () => {
-  console.log(`Nexora server listening on http://${host}:${port}`)
-})
+let server = null
+if (!vercelRuntime) {
+  server = createServer(handleNexoraRequest)
+  server.listen(port, host, () => {
+    console.log(`Nexora server listening on http://${host}:${port}`)
+  })
+}
 
 async function shutdown() {
-  server.close(() => {
+  if (server) {
+    server.close(() => {
+      db.close()
+      process.exit(0)
+    })
+  } else {
     db.close()
     process.exit(0)
-  })
+  }
 }
 
 process.on('SIGINT', shutdown)

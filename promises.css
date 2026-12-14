@@ -918,3 +918,62 @@
 .footer-contact strong { color: #b9d78d; }
 .footer-contact a { color: #c8d6d1; }
 .footer-contact a:hover { color: #c7e58e; }
+
+@media (max-width: 760px) {
+  .promises-page,
+  .promises-hero,
+  .promises-document,
+  .promises-toc,
+  .promises-closing { max-width: 100%; }
+  .promises-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 12px;
+  }
+  .promises-hero-content { max-width: 100%; }
+  .promises-hero h1 { font-size: clamp(39px, 12vw, 52px); }
+  .promises-hero-art { min-height: 260px; }
+  .promises-art-medallion { width: 170px; height: 170px; }
+  .orbit-outer { width: 280px; max-width: 88%; height: 210px; }
+  .orbit-inner { width: 210px; max-width: 64%; height: 250px; }
+  .star-top { left: 8%; }
+  .star-side { right: 7%; }
+
+  .promises-toc,
+  .promises-document {
+    width: auto;
+    margin-right: 18px;
+    margin-left: 18px;
+  }
+  .promises-toc { padding-top: 18px; }
+  .promises-toc a { white-space: nowrap; }
+  .promise-detail-section { width: 100%; }
+  .promise-detail-heading { align-items: flex-start; }
+  .promise-detail-heading h2 { line-height: 1.15; }
+  .promise-purpose-cards,
+  .promise-response-grid,
+  .promise-law-grid,
+  .promise-student-list {
+    grid-template-columns: 1fr;
+  }
+  .promise-purpose-cards article,
+  .promise-response-grid article,
+  .promise-law-card,
+  .promise-student-list li,
+  .promise-mentor-callout,
+  .promise-ai-callout,
+  .promise-legal-note {
+    min-width: 0;
+  }
+  .promise-mentor-callout,
+  .promise-ai-callout,
+  .promise-legal-note { gap: 10px; padding: 16px; }
+  .promise-reward-table-wrap {
+    width: 100%;
+    max-width: 100%;
+  }
+  .promise-reward-table th,
+  .promise-reward-table td { white-space: normal; overflow-wrap: anywhere; }
+  .promise-contact-card a { max-width: 100%; }
+  .footer-contact { width: 100%; }
+}

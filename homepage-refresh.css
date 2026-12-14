@@ -1340,3 +1340,185 @@ html { scroll-behavior: smooth; }
 .promise-reward-table tbody tr:nth-child(odd) { background: rgba(235,243,238,.66); }
 .promise-ai-callout p,
 .promise-legal-note p { color: #526d65; }
+
+/* Responsive flow: prevent absolute diagrams and desktop grids from overlapping on phones */
+@media (max-width: 760px) {
+  html, body, .app-shell { max-width: 100%; overflow-x: hidden; }
+  .site-header {
+    height: 68px;
+    min-height: 68px;
+    padding: 10px 16px;
+  }
+  .brand-logo { max-width: 132px; }
+  .desktop-nav,
+  .header-promises,
+  .header-student,
+  .header-admin,
+  .header-cta { display: none !important; }
+  .menu-toggle { display: grid !important; }
+  .mobile-nav {
+    top: 68px;
+    max-height: calc(100vh - 68px);
+    overflow-y: auto;
+  }
+
+  .home-hero {
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 58px 18px 84px;
+  }
+  .home-hero-copy { max-width: 100%; }
+  .home-hero h1 {
+    margin-top: 18px;
+    font-size: clamp(43px, 12.5vw, 58px);
+    line-height: 1;
+  }
+  .home-hero-copy > p { max-width: 100%; font-size: 14px; line-height: 1.7; }
+  .home-hero-actions { align-items: flex-start; flex-direction: column; gap: 4px; }
+  .home-primary-link { width: 100%; max-width: 270px; }
+  .home-secondary-link { min-height: 44px; }
+  .home-hero-proof { gap: 8px 14px; margin-top: 18px; }
+
+  .home-hero-art {
+    min-height: 430px;
+    width: 100%;
+    margin: 0;
+  }
+  .home-plan-card {
+    width: calc(100% - 18px);
+    max-width: 390px;
+    margin: 0;
+    padding: 18px 16px 15px;
+    transform: none;
+  }
+  .home-plan-greeting { padding: 20px 0 16px; }
+  .home-plan-greeting > strong { font-size: 18px; }
+  .home-plan-task { gap: 8px; }
+  .home-floating-note {
+    right: 0;
+    bottom: 4px;
+    max-width: 220px;
+  }
+  .home-hero-bottom { left: 18px; right: 18px; bottom: 22px; }
+
+  .trust-strip {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 18px;
+  }
+  .trust-strip > div { justify-content: center; width: 100%; }
+  .section,
+  .programs-section,
+  .pilot-section,
+  .faq-section,
+  .guide-section,
+  .enquire-section,
+  .footer {
+    max-width: 100%;
+    margin: 0;
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .section-title { margin-bottom: 28px; }
+  .section-title h2,
+  .section h2,
+  .guide-copy h2,
+  .pilot-card h2,
+  .enquire-copy h2 { font-size: clamp(34px, 10vw, 44px); }
+
+  .nexora-bento-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .glass-bento-wide,
+  .glass-bento-talent,
+  .glass-bento-feature,
+  .glass-bento-action { grid-column: 1; }
+  .glass-bento {
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+  }
+  .glass-bento-wide { min-height: 360px; }
+  .glass-bento-talent { min-height: 330px; }
+  .glass-bento-feature { min-height: 190px; }
+  .glass-bento-action { min-height: 200px; }
+  .glass-bento-heading { align-items: flex-start; }
+  .bento-status { max-width: 130px; text-align: right; }
+  .glass-bento h3 { margin-top: 17px; font-size: 19px; }
+  .bento-subject-stack {
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento-subject-stack span { min-height: 44px; font-size: 9px; }
+  .bento-subject-stack span:nth-child(5) { grid-column: span 2; }
+  .bento-network {
+    inset: 118px 10px 14px;
+  }
+  .bento-core { width: 62px; height: 62px; }
+  .bento-person { width: 30px; height: 30px; }
+  .bento-action-button { right: 20px; top: 20px; }
+
+  .approach-grid,
+  .program-grid,
+  .guide-section,
+  .enquire-inner,
+  .pilot-card {
+    grid-template-columns: 1fr;
+  }
+  .program-card { min-height: 0; }
+  .guide-section { gap: 28px; }
+  .chat-panel { width: 100%; min-width: 0; }
+  .chat-body { min-height: 150px; }
+  .chat-bubble { max-width: 94%; }
+
+  .pilot-card {
+    grid-template-columns: 1fr;
+    padding: 28px 20px;
+  }
+  .pilot-stat {
+    width: 100%;
+    min-height: 190px;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .faq-list { max-width: 100%; }
+  .faq-item > button { gap: 12px; padding: 18px 8px; }
+  .faq-item > p { padding-right: 20px; }
+  .form-card { width: 100%; min-width: 0; padding: 22px 16px; }
+  .form-row { display: grid; grid-template-columns: 1fr; }
+  .field { width: 100%; }
+
+  .footer-main { align-items: flex-start; flex-wrap: wrap; }
+  .footer-main > p { width: 100%; }
+  .footer-links { width: 100%; margin: 8px 0 0; flex-wrap: wrap; }
+  .footer-bottom { align-items: flex-start; }
+}
+
+@media (max-width: 420px) {
+  .home-hero { padding-inline: 14px; }
+  .home-hero h1 { font-size: 42px; }
+  .home-hero-art { min-height: 410px; }
+  .home-plan-card { width: 100%; }
+  .home-floating-note {
+    right: 2px;
+    bottom: 0;
+  }
+  .bento-status { display: none; }
+  .glass-bento { padding: 18px; }
+  .glass-bento-wide { min-height: 390px; }
+  .bento-subject-stack { left: 18px; right: 18px; }
+  .bento-person { width: 28px; height: 28px; }
+  .bento-core { width: 58px; height: 58px; }
+  .bento-action-button {
+    right: 18px;
+    font-size: 10px;
+  }
+  .chat-head { align-items: flex-start; }
+  .chat-beta { display: none; }
+  .contact-points { font-size: 11px; }
+}

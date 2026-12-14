@@ -1522,3 +1522,305 @@ html { scroll-behavior: smooth; }
   .chat-beta { display: none; }
   .contact-points { font-size: 11px; }
 }
+
+/* Dark mode: remove decorative flowcharts and standardize text colors */
+.home-network,
+.bento-network,
+.bento-subject-stack,
+.bento-line,
+.bento-person,
+.bento-core,
+.stat-line,
+.promise-art-medallion + .promises-art-star,
+.promises-art-orbit {
+  display: none !important;
+}
+
+.app-shell {
+  background: #09191b !important;
+  color: #f4f8f5;
+}
+.nexora-fixed-backdrop {
+  background: #071719;
+}
+.nexora-glass-haze {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(197, 229, 214, .06), transparent 22rem),
+    linear-gradient(135deg, rgba(7, 23, 25, .72), rgba(10, 34, 36, .60));
+  backdrop-filter: blur(2px) saturate(105%);
+  -webkit-backdrop-filter: blur(2px) saturate(105%);
+}
+
+.site-header,
+.mobile-nav {
+  background: rgba(8, 28, 30, .88) !important;
+  border-color: rgba(205, 232, 216, .12) !important;
+  box-shadow: 0 12px 36px rgba(0, 10, 11, .28);
+}
+.desktop-nav a,
+.header-promises,
+.header-student,
+.header-admin,
+.mobile-nav a,
+.mobile-student,
+.mobile-admin,
+.mobile-promises {
+  color: #edf5f1 !important;
+}
+.header-student,
+.header-admin,
+.header-promises,
+.mobile-student,
+.mobile-admin,
+.mobile-promises {
+  background: rgba(205, 232, 216, .08) !important;
+  border-color: rgba(205, 232, 216, .16) !important;
+}
+.header-cta,
+.home-primary-link,
+.pilot-card .btn-primary,
+.form-card .submit-btn,
+.chat-input button {
+  background: #b9d78d !important;
+  color: #17383a !important;
+}
+.menu-toggle { color: #f4f8f5 !important; }
+
+.home-hero,
+.trust-strip,
+.approach,
+.programs-section,
+.guide-section,
+.pilot-section,
+.faq-section,
+.enquire-section,
+.promises-page,
+.footer {
+  background:
+    linear-gradient(135deg, rgba(9, 25, 27, .88), rgba(13, 43, 45, .82)) !important;
+  background-color: rgba(9, 25, 27, .88) !important;
+  border-color: rgba(205, 232, 216, .10) !important;
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+}
+.home-hero h1,
+.home-hero-copy > p,
+.home-hero-proof,
+.home-hero-kicker,
+.section-title h2,
+.section-title p,
+.guide-copy h2,
+.guide-copy > p,
+.guide-note,
+.pilot-card h2,
+.pilot-card p,
+.enquire-copy h2,
+.enquire-copy > p,
+.contact-points,
+.faq-section .section-title h2,
+.faq-section .section-title p,
+.footer,
+.footer-main > p,
+.footer-links a,
+.footer-contact,
+.footer-contact a,
+.footer-bottom {
+  color: #f4f8f5 !important;
+}
+.home-hero h1 em,
+.section-title h2 em,
+.guide-copy h2 em,
+.pilot-card h2 em,
+.enquire-copy h2 em,
+.eyebrow,
+.home-hero-kicker,
+.trust-strip strong,
+.program-top,
+.program-card li svg,
+.contact-points svg,
+.footer-contact strong,
+.admin-toggle,
+.glass-bento .number,
+.bento-status,
+.bento-progress strong {
+  color: #c7e58e !important;
+}
+.home-secondary-link { color: #f4f8f5 !important; }
+.home-secondary-link:hover { color: #c7e58e !important; }
+
+.trust-strip > div,
+.glass-bento,
+.program-card,
+.chat-panel,
+.pilot-card,
+.form-card,
+.faq-item,
+.faq-item.active,
+.home-plan-card,
+.home-floating-note {
+  background:
+    linear-gradient(145deg, rgba(205, 232, 216, .10), rgba(111, 164, 170, .04)),
+    rgba(18, 48, 50, .82) !important;
+  border: 1px solid rgba(220, 242, 233, .16) !important;
+  box-shadow: 0 20px 54px rgba(0, 10, 11, .32), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+.trust-strip > div { color: #edf5f1 !important; }
+.glass-bento h3,
+.program-card h3,
+.chat-head b,
+.pilot-card h2,
+.faq-item > button,
+.form-card h3,
+.success-state h3,
+.home-plan-top strong,
+.home-plan-greeting > strong,
+.home-plan-task strong,
+.home-floating-note strong,
+.pilot-stat > strong {
+  color: #f4f8f5 !important;
+}
+.glass-bento p,
+.program-card p,
+.program-card li,
+.chat-head small,
+.chat-bubble.bot,
+.demo-disclaimer,
+.faq-item > p,
+.form-card .form-subtitle,
+.form-card .consent,
+.form-card .privacy-note,
+.success-state p,
+.pilot-card p,
+.pilot-stat > small,
+.vacancy-meter-note,
+.home-plan-top small,
+.home-plan-task small,
+.home-plan-greeting p,
+.home-floating-note small {
+  color: #d3dfda !important;
+}
+.chat-bubble.bot,
+.chat-input,
+.form-card .field input,
+.form-card .field select,
+.form-card .field textarea {
+  background: rgba(205, 232, 216, .07) !important;
+  border-color: rgba(205, 232, 216, .14) !important;
+  color: #f4f8f5 !important;
+}
+.chat-bubble.user {
+  background: #75a99b !important;
+  color: #10272a !important;
+  border-color: #75a99b !important;
+}
+.chat-input input { color: #f4f8f5 !important; }
+.chat-input input::placeholder,
+.form-card .field input::placeholder,
+.form-card .field textarea::placeholder { color: #b4c5bf !important; }
+.form-card .field label { color: #edf5f1 !important; }
+
+.glass-bento-wide,
+.glass-bento-talent,
+.glass-bento-feature,
+.glass-bento-action {
+  min-height: 190px;
+}
+.glass-bento-talent { display: flex; flex-direction: column; justify-content: flex-start; }
+.glass-bento-action {
+  background: rgba(205, 232, 216, .12) !important;
+}
+.glass-bento-action strong,
+.glass-bento-action small { color: #f4f8f5 !important; }
+.bento-action-button { background: #b9d78d; color: #17383a; }
+.bento-action-button svg { background: #f4f8f5; }
+
+.faq-item > button svg,
+.program-card > a,
+.program-card li svg,
+.chat-input button,
+.pilot-card .btn-primary {
+  color: #17383a !important;
+}
+.faq-item > button svg { color: #c7e58e !important; }
+
+.promises-page,
+.promises-hero,
+.promises-closing {
+  color: #f4f8f5 !important;
+  background:
+    linear-gradient(135deg, rgba(9, 25, 27, .90), rgba(13, 43, 45, .84)) !important;
+}
+.promises-hero h1,
+.promises-closing h2,
+.promise-detail-heading h2,
+.promise-purpose-cards strong,
+.promise-response-grid h3,
+.promise-law-title h3,
+.promise-mentor-callout h3,
+.promise-reward-table caption,
+.promise-reward-table tbody th,
+.promise-contact-card strong {
+  color: #f4f8f5 !important;
+}
+.promises-hero h1 em,
+.promises-closing h2 em,
+.promises-kicker,
+.promises-back-link,
+.promise-section-number,
+.promise-law-title small,
+.promise-student-list li > span,
+.promise-detail-list svg,
+.promises-closing > span,
+.promises-closing > a,
+.promise-contact-card a {
+  color: #c7e58e !important;
+}
+.promises-hero-content > p,
+.promises-audience,
+.promise-section-copy,
+.promise-purpose-cards p,
+.promise-response-grid p,
+.promise-detail-list li,
+.promise-law-card > p,
+.promise-student-list p,
+.promise-table-note,
+.promise-confidentiality-note,
+.promise-ai-callout p,
+.promise-legal-note p,
+.promises-closing > p {
+  color: #d3dfda !important;
+}
+.promises-toc a,
+.promise-purpose-cards article,
+.promise-response-grid article,
+.promise-law-card,
+.promise-student-list li,
+.promise-reward-table-wrap,
+.promise-mentor-callout,
+.promise-ai-callout,
+.promise-legal-note {
+  background: rgba(18, 48, 50, .82) !important;
+  border-color: rgba(220, 242, 233, .16) !important;
+  color: #f4f8f5 !important;
+  box-shadow: 0 18px 44px rgba(0, 10, 11, .24);
+}
+.promises-toc a { color: #edf5f1 !important; }
+.promise-reward-table th,
+.promise-reward-table td { color: #d3dfda; border-top-color: rgba(205,232,216,.10); }
+.promise-reward-table thead th { background: rgba(185,215,141,.14); color: #c7e58e; }
+.promise-reward-table tbody tr:nth-child(odd) { background: rgba(205,232,216,.05); }
+
+@media (max-width: 760px) {
+  .nexora-bento-grid { grid-template-columns: 1fr; }
+  .glass-bento-wide,
+  .glass-bento-talent,
+  .glass-bento-feature,
+  .glass-bento-action {
+    grid-column: 1;
+  }
+  .glass-bento-talent { min-height: 190px; }
+  .glass-bento-action { min-height: 200px; }
+  .promises-hero-art { display: none; }
+}

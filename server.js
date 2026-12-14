@@ -2189,15 +2189,26 @@ async function handleApi(request, response, url) {
         imported.uploads += 1
       }
       imported.mentorAssignments = 0
+      const deployedMentor = db.prepare(`
+        SELECT id FROM admin_content
+        WHERE module = 'mentors' AND published = 1
+        ORDER BY created_at ASC
+        LIMIT 1
+      `).get()
       for (const row of Array.isArray(body.mentorAssignments) ? body.mentorAssignments : []) {
         if (!allowedEmail(row.studentEmail || row.student_email)) continue
+        const requestedMentorId = String(row.mentorId || row.mentor_id || '')
+        const mentorExists = requestedMentorId
+          ? db.prepare("SELECT 1 FROM admin_content WHERE id = ? AND module = 'mentors'").get(requestedMentorId)
+          : null
+        const mentorId = mentorExists ? requestedMentorId : (deployedMentor?.id || '')
         db.prepare(`
           INSERT INTO student_mentor_assignments (student_email, mentor_id, assigned_at)
           VALUES (?, ?, ?)
           ON CONFLICT(student_email) DO UPDATE SET mentor_id = excluded.mentor_id, assigned_at = excluded.assigned_at
         `).run(
           cleanEmail(row.studentEmail || row.student_email),
-          String(row.mentorId || row.mentor_id || ''),
+          mentorId,
           String(row.assignedAt || row.assigned_at || now),
         )
         imported.mentorAssignments += 1

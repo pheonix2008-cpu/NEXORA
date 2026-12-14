@@ -285,10 +285,55 @@ What I need help with: ${lead.goal || 'Not provided'}`
 
       <section className="section approach" id="approach">
         <SectionTitle eyebrow="THE NEXORA APPROACH" title={<>A plan that starts<br/>with <em>you.</em></>} text="Every student starts from a different place. We begin by understanding yours, then help make the next step feel manageable."/>
-        <div className="approach-grid">
-          <article className="approach-card" data-reveal><span className="number">01 / LISTEN</span><div className="approach-icon"><MessageCircle/></div><h3>Understand the real question</h3><p>Your goals, current preparation, constraints and doubts come first.</p></article>
-          <article className="approach-card featured" data-reveal><span className="number">02 / ORGANISE</span><div className="approach-icon"><BrainCircuit/></div><h3>Turn confusion into direction</h3><p>A structured first layer helps organise your situation and identify what needs attention.</p><span className="featured-label"><Sparkles size={13}/> AI-assisted</span></article>
-          <article className="approach-card" data-reveal><span className="number">03 / SUPPORT</span><div className="approach-icon"><GraduationCap/></div><h3>Bring in a human mentor</h3><p>When a decision needs context or care, the process moves to human support.</p></article>
+        <div className="nexora-bento-grid">
+          <article className="glass-bento glass-bento-wide" data-reveal>
+            <div className="glass-bento-heading"><span className="number">01 / PERSONALISE</span><span className="bento-status"><i/> Built around you</span></div>
+            <h3>A learning plan for your exact stage.</h3>
+            <p>Goals, current preparation and available time are organised into a clear next step.</p>
+            <div className="bento-subject-stack" aria-label="Supported subjects">
+              <span><BrainCircuit size={16}/> Physics</span>
+              <span>Chemistry</span>
+              <span>Mathematics</span>
+              <span>Biology</span>
+              <span>Boards</span>
+            </div>
+          </article>
+
+          <article className="glass-bento glass-bento-talent" data-reveal>
+            <div className="glass-bento-heading"><span className="number">02 / CONNECT</span><span className="bento-status"><i/> Mentor reviewed</span></div>
+            <h3>AI guidance, human context.</h3>
+            <p>Move from a first answer to thoughtful support when a decision needs it.</p>
+            <div className="bento-network" aria-label="A network of Nexora guidance">
+              <div className="bento-person person-a">A</div>
+              <div className="bento-person person-b">R</div>
+              <div className="bento-person person-c">S</div>
+              <div className="bento-person person-d">N</div>
+              <div className="bento-person person-e">M</div>
+              <div className="bento-core"><Sparkles size={22}/></div>
+              <i className="bento-line line-a"/><i className="bento-line line-b"/><i className="bento-line line-c"/><i className="bento-line line-d"/>
+            </div>
+          </article>
+
+          <article className="glass-bento glass-bento-feature" data-reveal>
+            <div className="bento-feature-icon"><GraduationCap size={18}/></div>
+            <h3>Human mentor support</h3>
+            <p>Clear context for difficult decisions, study blocks and next steps.</p>
+          </article>
+
+          <article className="glass-bento glass-bento-feature bento-progress-card" data-reveal>
+            <div className="bento-feature-icon"><BrainCircuit size={18}/></div>
+            <h3>Practical progress</h3>
+            <p>Focused tasks, useful check-ins and a plan you can keep following.</p>
+            <div className="bento-progress"><span><i/></span><strong>68%</strong></div>
+          </article>
+
+          <article className="glass-bento glass-bento-action" data-reveal>
+            <a href="#enquire" aria-label="Register your Nexora interest">
+              <span className="bento-action-button">Register interest <ArrowUpRight size={17}/></span>
+              <strong>Take the next step with clarity.</strong>
+              <small>Join the first Nexora cohort</small>
+            </a>
+          </article>
         </div>
       </section>
 

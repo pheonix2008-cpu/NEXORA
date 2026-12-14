@@ -194,6 +194,14 @@ What I need help with: ${lead.goal || 'Not provided'}`
   const nav = <><a href="#approach" onClick={() => setMobileOpen(false)}>Our approach</a><a href="#programs" onClick={() => setMobileOpen(false)}>Guidance</a><a href="#faq" onClick={() => setMobileOpen(false)}>FAQs</a></>
 
   return <div className="app-shell">
+    <div className="nexora-fixed-backdrop" aria-hidden="true">
+      <div className="nexora-classroom-image"/>
+      <div className="nexora-glass-haze"/>
+      <div className="nexora-water-drops">
+        <i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/>
+      </div>
+      <div className="nexora-glass-grain"/>
+    </div>
     {introState !== 'done' && <div className={`page-intro ${introState === 'leaving' ? 'is-leaving' : ''}`} role="status" aria-label="Nexora introduction">
       <button className="page-intro-skip" type="button" onClick={skipIntro}>Skip intro</button>
       <div className="page-intro-grain" aria-hidden="true"/>

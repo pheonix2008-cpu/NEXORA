@@ -972,3 +972,156 @@ html { scroll-behavior: smooth; }
   .trust-strip { grid-template-columns: 1fr; }
   .trust-strip > div { justify-content: center; }
 }
+
+/* Fixed classroom photograph with translucent wet-glass foreground */
+.nexora-fixed-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #09191b;
+}
+.nexora-classroom-image {
+  position: absolute;
+  inset: -2%;
+  background:
+    linear-gradient(115deg, rgba(5, 24, 26, .78), rgba(12, 54, 54, .46) 58%, rgba(7, 27, 29, .72)),
+    url("https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1800&q=88") center 48% / cover no-repeat;
+  filter: saturate(.72) contrast(.94) brightness(.72);
+  transform: scale(1.025);
+}
+.nexora-glass-haze {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(197, 229, 214, .18), transparent 22rem),
+    radial-gradient(circle at 82% 62%, rgba(156, 205, 190, .12), transparent 28rem),
+    linear-gradient(135deg, rgba(11, 35, 37, .42), rgba(18, 58, 58, .24));
+  backdrop-filter: blur(3px) saturate(118%);
+  -webkit-backdrop-filter: blur(3px) saturate(118%);
+}
+.nexora-glass-grain {
+  position: absolute;
+  inset: 0;
+  opacity: .14;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.38) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 68%, rgba(255,255,255,.24) 0 1px, transparent 1.5px);
+  background-size: 31px 31px, 47px 47px;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 82%, transparent 100%);
+}
+.nexora-water-drops {
+  position: absolute;
+  inset: 0;
+}
+.nexora-water-drops i {
+  position: absolute;
+  display: block;
+  width: var(--drop-size, 18px);
+  height: calc(var(--drop-size, 18px) * 1.12);
+  border: 1px solid rgba(220, 242, 233, .34);
+  border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255,255,255,.78) 0 3%, rgba(255,255,255,.18) 4%, transparent 11%),
+    linear-gradient(145deg, rgba(255,255,255,.18), rgba(189,220,207,.04) 58%, rgba(255,255,255,.10));
+  box-shadow:
+    inset 2px 2px 5px rgba(255,255,255,.16),
+    inset -3px -4px 7px rgba(8,40,42,.30),
+    2px 5px 10px rgba(3,20,21,.28);
+  backdrop-filter: blur(1.5px) brightness(1.08);
+  -webkit-backdrop-filter: blur(1.5px) brightness(1.08);
+}
+.nexora-water-drops i:nth-child(1) { --drop-size: 13px; left: 7%; top: 18%; }
+.nexora-water-drops i:nth-child(2) { --drop-size: 22px; left: 18%; top: 43%; }
+.nexora-water-drops i:nth-child(3) { --drop-size: 9px; left: 29%; top: 9%; }
+.nexora-water-drops i:nth-child(4) { --drop-size: 16px; left: 38%; top: 72%; }
+.nexora-water-drops i:nth-child(5) { --drop-size: 28px; left: 52%; top: 25%; }
+.nexora-water-drops i:nth-child(6) { --drop-size: 11px; left: 63%; top: 12%; }
+.nexora-water-drops i:nth-child(7) { --drop-size: 19px; left: 73%; top: 51%; }
+.nexora-water-drops i:nth-child(8) { --drop-size: 10px; left: 82%; top: 20%; }
+.nexora-water-drops i:nth-child(9) { --drop-size: 25px; right: 5%; top: 67%; }
+.nexora-water-drops i:nth-child(10) { --drop-size: 8px; left: 12%; bottom: 8%; }
+.nexora-water-drops i:nth-child(11) { --drop-size: 14px; left: 58%; bottom: 7%; }
+.nexora-water-drops i:nth-child(12) { --drop-size: 7px; right: 24%; bottom: 18%; }
+
+.site-header,
+.home-page-motion,
+.promises-page,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+.app-shell {
+  position: relative;
+  background: transparent !important;
+  isolation: isolate;
+}
+
+/* Keep the classroom visible through translucent section surfaces */
+.home-hero,
+.trust-strip,
+.approach,
+.programs-section,
+.guide-section,
+.pilot-section,
+.faq-section,
+.enquire-section,
+.promises-page,
+.promises-hero,
+.promises-closing,
+.footer {
+  background-color: rgba(9, 29, 31, .76) !important;
+  background-blend-mode: normal;
+  backdrop-filter: blur(12px) saturate(118%);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
+}
+.home-hero { background-image: linear-gradient(135deg, rgba(16,40,42,.82), rgba(11,29,32,.68)) !important; }
+.approach { background-image: linear-gradient(135deg, rgba(16,39,42,.86), rgba(11,30,32,.74)) !important; }
+.programs-section { background-image: linear-gradient(135deg, rgba(13,36,38,.84), rgba(11,29,32,.72)) !important; }
+.guide-section { background-image: linear-gradient(135deg, rgba(11,29,32,.82), rgba(16,39,42,.72)) !important; }
+.pilot-section { background-image: linear-gradient(135deg, rgba(16,39,42,.84), rgba(11,29,32,.74)) !important; }
+.faq-section { background-image: linear-gradient(135deg, rgba(11,29,32,.86), rgba(16,39,42,.76)) !important; }
+.enquire-section { background-image: linear-gradient(135deg, rgba(16,39,42,.88), rgba(11,29,32,.78)) !important; }
+.promises-page { background-image: none !important; }
+.promises-hero { background-image: linear-gradient(135deg, rgba(16,40,42,.86), rgba(11,29,32,.74)) !important; }
+.footer { background-image: linear-gradient(135deg, rgba(9,25,27,.88), rgba(9,29,31,.82)) !important; }
+
+.glass-bento,
+.program-card,
+.chat-panel,
+.pilot-card,
+.form-card,
+.promise-purpose-cards article,
+.promise-response-grid article,
+.promise-law-card,
+.promise-student-list li,
+.promise-reward-table-wrap,
+.promise-mentor-callout,
+.promise-ai-callout,
+.promise-legal-note,
+.faq-item {
+  background-color: rgba(25, 68, 68, .42) !important;
+  border-color: rgba(220, 242, 233, .15) !important;
+  backdrop-filter: blur(18px) saturate(125%) brightness(1.03);
+  -webkit-backdrop-filter: blur(18px) saturate(125%) brightness(1.03);
+}
+
+@media (max-width: 760px) {
+  .nexora-classroom-image {
+    background-position: 62% 50%;
+  }
+  .nexora-water-drops i:nth-child(2),
+  .nexora-water-drops i:nth-child(5),
+  .nexora-water-drops i:nth-child(9) { display: none; }
+  .home-hero,
+  .trust-strip,
+  .approach,
+  .programs-section,
+  .guide-section,
+  .pilot-section,
+  .faq-section,
+  .enquire-section,
+  .promises-page,
+  .footer { backdrop-filter: blur(9px) saturate(115%); -webkit-backdrop-filter: blur(9px) saturate(115%); }
+}

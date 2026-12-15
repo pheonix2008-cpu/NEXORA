@@ -31,7 +31,8 @@ function setStagger(container) {
     + '.admin-lead-list > *, .admin-student-list > *, '
     + '.admin-content-items > article, .nexora-ai-messages > article, '
     + '.nexora-ai-sources > a, .promise-law-grid > article, '
-    + '.approach-grid > article, .program-grid > article',
+    + '.approach-grid > article, .nexora-bento-grid > article, .program-grid > article, '
+    + '.trust-strip > div, .faq-list > .faq-item',
   ))
   candidates.forEach((element, index) => {
     element.style.setProperty('--motion-index', String(index))
@@ -118,7 +119,8 @@ function enhanceMotionTargets(root = document) {
     + '.admin-lead-list, .admin-student-list, '
     + '.admin-content-items, .nexora-ai-messages, '
     + '.nexora-ai-sources, .promise-law-grid, '
-    + '.approach-grid, .program-grid',
+    + '.nexora-bento-grid, .approach-grid, .program-grid, '
+    + '.trust-strip, .faq-list',
   ).forEach(setStagger)
 }
 
@@ -135,6 +137,22 @@ function handleMotionPreference() {
 enhanceMotionTargets()
 handleMotionPreference()
 requestAnimationFrame(() => document.documentElement.classList.add('motion-ready'))
+
+const homeScrollProgress = document.querySelector('.home-scroll-progress')
+if (homeScrollProgress && !reducedMotion.matches) {
+  let scrollFrame = 0
+  const updateScrollProgress = () => {
+    scrollFrame = 0
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight
+    const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0
+    homeScrollProgress.style.setProperty('--home-scroll-progress', `${(progress * 100).toFixed(2)}%`)
+  }
+  window.addEventListener('scroll', () => {
+    if (scrollFrame) return
+    scrollFrame = requestAnimationFrame(updateScrollProgress)
+  }, { passive: true })
+  updateScrollProgress()
+}
 mutationObserver.observe(document.documentElement, { childList: true, subtree: true })
 
 reducedMotion.addEventListener?.('change', handleMotionPreference)

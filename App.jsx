@@ -194,6 +194,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
   const nav = <><a href="#approach" onClick={() => setMobileOpen(false)}>Our approach</a><a href="#programs" onClick={() => setMobileOpen(false)}>Guidance</a><a href="#faq" onClick={() => setMobileOpen(false)}>FAQs</a></>
 
   return <div className="app-shell">
+    <div className="home-scroll-progress" aria-hidden="true"><span/></div>
     <div className="nexora-fixed-backdrop" aria-hidden="true">
       <div className="nexora-classroom-image"/>
       <div className="nexora-glass-haze"/>

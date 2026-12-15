@@ -235,7 +235,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
       <div className="page-intro-progress" aria-hidden="true"><span/></div>
     </div>}
     <header className="site-header">
-      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
+      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo-header.png?v=1" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
       <nav className="desktop-nav">{nav}</nav>
       <a className="header-promises" href="#promises"><ShieldCheck size={15}/> Our promises</a>
       <button className="header-student" type="button" onClick={() => setStudentOpen(true)}>Student portal</button>

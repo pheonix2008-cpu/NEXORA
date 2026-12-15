@@ -4,6 +4,12 @@
   height: auto;
 }
 
+.site-header .brand {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: #17383a;
+}
+
 .portal-brand-logo {
   display: block;
   width: 175px;

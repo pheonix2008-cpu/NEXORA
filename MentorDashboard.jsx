@@ -230,7 +230,7 @@ function MentorDashboard({ open, onClose }) {
     <section className="admin-dialog mentor-dialog" role="dialog" aria-modal="true" aria-labelledby="mentor-title">
       <header className="admin-topbar">
         <div className="admin-heading">
-          <img className="portal-brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora"/>
+          <img className="portal-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora"/>
           <div><h2 id="mentor-title">Mentor dashboard</h2></div>
         </div>
         <button className="admin-icon-button" type="button" onClick={closeDashboard} aria-label="Close mentor dashboard"><X size={20}/></button>

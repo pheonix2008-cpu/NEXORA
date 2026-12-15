@@ -230,7 +230,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
         <div className="page-intro-ui"><article><b>Student progress</b><span>One focused week at a time</span></article><article><b>Mentor guidance</b><span>Context when it matters</span></article><article><b>Shared momentum</b><span>Small steps, real progress</span></article><article><b>Clear next steps</b><span>A plan built around you</span></article></div>
       </div>
       <div className="page-intro-final page-intro-stage" aria-hidden="true">
-        <img src="/nexora-logo.png?v=3" alt="Nexora — Learn, Prepare, Achieve"/>
+        <img src="/nexora-logo-header.png?v=1" alt="Nexora — Learn, Prepare, Achieve"/>
       </div>
       <div className="page-intro-progress" aria-hidden="true"><span/></div>
     </div>}

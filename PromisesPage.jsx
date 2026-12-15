@@ -115,7 +115,7 @@ function PromisesPage({ promises }) {
   return <section className="promises-page" id="promises" data-parallax-section>
     <div className="promises-hero" data-parallax-section>
       <div className="promises-hero-content" data-reveal="left" data-parallax-layer="0.022">
-        <img className="promises-brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora — Learn, Prepare, Achieve"/>
+        <img className="promises-brand-logo" src="/nexora-logo.png?v=5" alt="Nexora — Learn, Prepare, Achieve"/>
         <a className="promises-back-link" href="#"><span>←</span> Back to Nexora</a>
         <span className="promises-kicker"><ShieldCheck size={14}/> PUBLIC COMMITMENT &amp; CODE OF CONDUCT</span>
         <h1>Your journey.<br/><em>Our commitment.</em></h1>
@@ -235,7 +235,7 @@ function PromisesPage({ promises }) {
     <div className="promises-closing" data-reveal>
       <span>MERIT · RESPECT · SAFETY · RESPONSIBILITY</span>
       <h2>Four laws.<br/><em>Zero compromise.</em></h2>
-      <img className="promises-closing-logo" src="/nexora-logo.svg?v=4" alt="Nexora"/>
+      <img className="promises-closing-logo" src="/nexora-logo.png?v=5" alt="Nexora"/>
       <a href="#">Return to Nexora <ArrowUpRight size={16}/></a>
     </div>
   </section>

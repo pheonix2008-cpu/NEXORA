@@ -6,6 +6,26 @@
   filter: drop-shadow(0 5px 14px rgba(24, 70, 62, .08));
 }
 
+.site-header .brand,
+.footer-brand,
+.portal-brand-logo,
+.student-brand-logo,
+.promises-brand-logo,
+.promises-closing-logo,
+.page-intro-opening img,
+.page-intro-final img {
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #17383a;
+  box-shadow: 0 8px 22px rgba(20, 49, 48, .16);
+}
+
+.footer-brand {
+  background: #17383a;
+  border: 1px solid rgba(220, 242, 233, .16);
+  min-height: 54px;
+}
+
 .portal-brand-logo {
   display: block;
   width: 175px;

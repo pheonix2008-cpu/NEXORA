@@ -207,7 +207,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
       <div className="page-intro-grain" aria-hidden="true"/>
       <div className="page-intro-ribbons" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
       <div className="page-intro-opening page-intro-stage" aria-hidden="true">
-        <div><small>Introducing</small><img src="/nexora-logo.png?v=5" alt="Nexora — Learn, Prepare, Achieve"/></div>
+        <div><small>Introducing</small><img src="/nexora-logo.svg?v=4" alt="Nexora — Learn, Prepare, Achieve"/></div>
       </div>
       <div className="page-intro-purpose page-intro-stage" aria-hidden="true">
         <div className="page-intro-copy"><small>OUR PURPOSE</small><h2>Direction for<br/><em>every learner.</em></h2><p>Nexora turns confusion into a clear next step with focused guidance, practical plans, and support built around each student's goals.</p></div>
@@ -230,12 +230,12 @@ What I need help with: ${lead.goal || 'Not provided'}`
         <div className="page-intro-ui"><article><b>Student progress</b><span>One focused week at a time</span></article><article><b>Mentor guidance</b><span>Context when it matters</span></article><article><b>Shared momentum</b><span>Small steps, real progress</span></article><article><b>Clear next steps</b><span>A plan built around you</span></article></div>
       </div>
       <div className="page-intro-final page-intro-stage" aria-hidden="true">
-        <img src="/nexora-logo.png?v=5" alt="Nexora — Learn, Prepare, Achieve"/>
+        <img src="/nexora-logo.svg?v=4" alt="Nexora — Learn, Prepare, Achieve"/>
       </div>
       <div className="page-intro-progress" aria-hidden="true"><span/></div>
     </div>}
     <header className="site-header">
-      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=5" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
+      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
       <nav className="desktop-nav">{nav}</nav>
       <a className="header-promises" href="#promises"><ShieldCheck size={15}/> Our promises</a>
       <button className="header-student" type="button" onClick={() => setStudentOpen(true)}>Student portal</button>
@@ -430,7 +430,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
       </section>
     </main>
 
-    <footer className="footer"><div className="footer-main" data-reveal><a className="brand footer-brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=5" alt="Nexora logo: Learn, Prepare, Achieve" /></a><p>Your next step, made clearer.</p><div className="footer-links"><a href="#approach">Approach</a><a href="#programs">Guidance</a><a href="#faq">FAQs</a><a href="#enquire">Contact</a><a className="footer-promise-link" href="#promises">Our promises</a></div></div><div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div><div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div></footer>
+    <footer className="footer"><div className="footer-main" data-reveal><a className="brand footer-brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora logo: Learn, Prepare, Achieve" /></a><p>Your next step, made clearer.</p><div className="footer-links"><a href="#approach">Approach</a><a href="#programs">Guidance</a><a href="#faq">FAQs</a><a href="#enquire">Contact</a><a className="footer-promise-link" href="#promises">Our promises</a></div></div><div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div><div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div></footer>
     <AdminDashboard open={adminOpen} promises={promises} onClose={() => setAdminOpen(false)} onLeadsChange={updateEnquiryCount} onSavePromises={savePromises}/>
     <MentorDashboard open={mentorOpen} onClose={() => setMentorOpen(false)}/>
     {studentOpen && <StudentDashboard onClose={() => setStudentOpen(false)}/>}

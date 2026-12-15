@@ -1,7 +1,9 @@
 .brand-logo {
   display: block;
-  width: 210px;
+  width: 230px;
   height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 14px rgba(24, 70, 62, .08));
 }
 
 .portal-brand-logo {

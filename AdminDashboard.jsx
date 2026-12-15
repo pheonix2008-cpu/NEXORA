@@ -660,7 +660,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
     <section className="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title">
       <header className="admin-topbar">
         <div className="admin-heading">
-          <img className="portal-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora"/>
+          <img className="portal-brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora"/>
           <div><h2 id="admin-title">Admin dashboard</h2></div>
         </div>
         <button className="admin-icon-button" type="button" onClick={closeDashboard} aria-label="Close admin dashboard"><X size={20}/></button>

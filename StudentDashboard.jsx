@@ -295,7 +295,7 @@ function StudentDashboard({ onClose }) {
     return <div className="student-dashboard-overlay">
       <section className="student-access-card" role="dialog" aria-modal="true" aria-labelledby="student-access-title">
         <button className="student-close-button" type="button" onClick={closeDashboard} aria-label="Return to Nexora"><X size={20}/></button>
-        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
+        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
         <div className="student-access-icon"><GraduationCap size={27}/></div>
         <span className="student-eyebrow">YOUR ACADEMIC COMMAND CENTRE</span>
         <h1 id="student-access-title">Student access</h1>
@@ -319,7 +319,7 @@ function StudentDashboard({ onClose }) {
   return <div className="student-dashboard-overlay">
     <div className="student-dashboard">
       <aside className="student-sidebar">
-        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
+        <a className="student-brand" href="/" onClick={event => { event.preventDefault(); closeDashboard() }} aria-label="Nexora home"><img className="student-brand-logo" src="/nexora-logo.svg?v=4" alt="Nexora logo: Learn, Prepare, Achieve"/></a>
         <div className="student-nav-caption">STUDENT SPACE</div>
         <nav className="student-nav" aria-label="Student dashboard">
           {navigation.map(({ id, label, icon: Icon, available }) => <button key={id} type="button" className={activePage === id ? 'active' : ''} onClick={() => setActivePage(id)}>

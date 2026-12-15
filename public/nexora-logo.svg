@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 180" role="img" aria-labelledby="title">
+  <title id="title">Nexora — Learn, Prepare, Achieve</title>
+  <defs>
+    <linearGradient id="nexoraGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a7d66d"/>
+      <stop offset="1" stop-color="#69a947"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 8)">
+    <path d="M18 126V38h18l66 76V38h19v88H104L37 49v77Z" fill="url(#nexoraGreen)" stroke="#78b755" stroke-width="2"/>
+    <path d="M0 123C20 154 94 149 150 104c45-36 64-70 50-86-14-15-54-8-91 9" fill="none" stroke="#78b755" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="136" cy="18" rx="7" ry="7" fill="#88c45d"/>
+  </g>
+  <g fill="#42566a" font-family="Montserrat, Arial, sans-serif" font-weight="700">
+    <text x="226" y="112" font-size="82" letter-spacing="7">NEXORA</text>
+  </g>
+  <g fill="#78b755">
+    <circle cx="472" cy="145" r="5"/>
+    <circle cx="685" cy="145" r="5"/>
+  </g>
+  <g fill="#69798a" font-family="Montserrat, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="12">
+    <text x="224" y="157">LEARN</text>
+    <text x="371" y="157">PREPARE</text>
+    <text x="548" y="157">ACHIEVE</text>
+  </g>
+</svg>

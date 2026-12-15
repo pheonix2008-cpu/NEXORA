@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, BrainCircuit, Check, ChevronDown, GraduationCap, LoaderCircle, Menu, MessageCircle, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { Analytics } from '@vercel/analytics/react'
 import AdminDashboard from './AdminDashboard'
 import MentorDashboard from './MentorDashboard'
 import StudentDashboard from './StudentDashboard'
@@ -435,6 +436,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
     <MentorDashboard open={mentorOpen} onClose={() => setMentorOpen(false)}/>
     {studentOpen && <StudentDashboard onClose={() => setStudentOpen(false)}/>}
     {!adminOpen && !mentorOpen && !studentOpen && <NexoraMascot context="home" onEnquiry={submitMascotEnquiry} saving={enquirySubmitting}/>}
+    <Analytics />
   </div>
 }
 

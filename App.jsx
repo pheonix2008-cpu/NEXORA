@@ -4,6 +4,7 @@ import AdminDashboard from './AdminDashboard'
 import MentorDashboard from './MentorDashboard'
 import StudentDashboard from './StudentDashboard'
 import PromisesPage from './PromisesPage'
+import FounderSection from './FounderSection'
 import SectionTitle from './SectionTitle'
 import NexoraMascot from './NexoraMascot'
 import { contactInfo } from './contactInfo'
@@ -191,7 +192,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
     setEnquiryCount(nextLeads.length)
   }, [])
 
-  const nav = <><a href="#approach" onClick={() => setMobileOpen(false)}>Our approach</a><a href="#programs" onClick={() => setMobileOpen(false)}>Guidance</a><a href="#faq" onClick={() => setMobileOpen(false)}>FAQs</a></>
+  const nav = <><a href="#approach" onClick={() => setMobileOpen(false)}>Our approach</a><a href="#founder" onClick={() => setMobileOpen(false)}>Founder</a><a href="#programs" onClick={() => setMobileOpen(false)}>Guidance</a><a href="#faq" onClick={() => setMobileOpen(false)}>FAQs</a></>
 
   return <div className="app-shell">
     <div className="home-scroll-progress" aria-hidden="true"><span/></div>
@@ -345,6 +346,8 @@ What I need help with: ${lead.goal || 'Not provided'}`
           </article>
         </div>
       </section>
+
+      <FounderSection/>
 
       <section className="section programs-section" id="programs">
         <SectionTitle eyebrow="WHERE YOU ARE MATTERS" title={<>Support for the stage<br/>you're <em>in.</em></>} text="Guidance for students exploring medical and engineering pathways. The right plan depends on your goals and current level."/>

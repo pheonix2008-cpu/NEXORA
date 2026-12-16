@@ -1,0 +1,212 @@
+.founder-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(76px, 9vw, 132px) clamp(24px, 9vw, 140px);
+  background:
+    radial-gradient(ellipse at 18% 52%, rgba(196, 224, 172, .3), transparent 34%),
+    linear-gradient(135deg, #f3f7ef 0%, #fbfcf9 52%, #edf5eb 100%);
+}
+
+.founder-section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: radial-gradient(rgba(22, 127, 120, .16) .8px, transparent .8px);
+  background-size: 24px 24px;
+  content: "";
+  opacity: .24;
+  mask-image: linear-gradient(90deg, #000, transparent 56%);
+}
+
+.founder-inner {
+  display: grid;
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(52px, 8vw, 116px);
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.founder-portrait-wrap {
+  position: relative;
+  width: min(100%, 440px);
+  justify-self: center;
+  padding: 18px 22px 40px 0;
+}
+
+.founder-portrait-orbit {
+  position: absolute;
+  inset: 1% 2% 12% 9%;
+  border: 1px solid rgba(22, 127, 120, .17);
+  border-radius: 48% 48% 42% 42%;
+  transform: rotate(7deg);
+}
+
+.founder-portrait {
+  position: relative;
+  display: flex;
+  min-height: 480px;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 220px 220px 28px 28px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .88), transparent 47%),
+    linear-gradient(155deg, #e6f0df 2%, #cbdcc7 100%);
+  box-shadow: 0 30px 75px rgba(29, 65, 57, .15), inset 0 0 0 9px rgba(255, 255, 255, .24);
+}
+
+.founder-portrait::before {
+  position: absolute;
+  top: 11%;
+  left: 50%;
+  width: 74%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(22, 127, 120, .15);
+  border-radius: 50%;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.founder-portrait > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 18px 24px rgba(31, 48, 40, .15));
+}
+
+.founder-photo-caption {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: 18px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, .72);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 10px 30px rgba(29, 65, 57, .1);
+  backdrop-filter: blur(12px);
+}
+
+.founder-caption-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: #e8f2e7;
+  color: var(--home-teal);
+}
+
+.founder-photo-caption > span:last-child { display: grid; gap: 4px; }
+.founder-photo-caption strong { color: var(--home-ink); font-size: 11px; }
+.founder-photo-caption small { color: var(--home-muted); font-size: 9px; }
+
+.founder-photo-index {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 4px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: var(--home-teal);
+  box-shadow: 0 10px 24px rgba(22, 127, 120, .18);
+  color: white;
+  transform: rotate(3deg);
+}
+
+.founder-photo-index span { font-size: 8px; font-weight: 700; letter-spacing: .14em; opacity: .74; }
+.founder-photo-index strong { font-size: 9px; letter-spacing: .08em; }
+
+.founder-copy { max-width: 680px; }
+.founder-eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #8ebc58; box-shadow: 0 0 0 4px rgba(142, 188, 88, .16); }
+.founder-copy h2 { margin: 20px 0 25px; color: var(--home-ink); font-size: clamp(40px, 5vw, 64px); font-weight: 650; letter-spacing: -.065em; line-height: 1.02; }
+.founder-copy h2 em { color: var(--home-teal); font-style: normal; }
+
+.founder-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px 14px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(19, 45, 53, .12);
+}
+
+.founder-identity h3 { margin: 0; color: var(--home-ink); font-size: 20px; font-weight: 750; letter-spacing: -.035em; }
+.founder-identity span { color: var(--home-teal); font-size: 12px; font-weight: 750; }
+.founder-intro { margin: 0 0 14px; color: #35544e; font-size: clamp(15px, 1.35vw, 18px); font-weight: 600; line-height: 1.75; }
+.founder-body { margin: 0 0 12px; color: var(--home-muted); font-size: 13px; line-height: 1.85; }
+
+.founder-principles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 22px 0 21px;
+}
+
+.founder-principles span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 11px;
+  border: 1px solid rgba(22, 127, 120, .12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .66);
+  color: #375d52;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.founder-principles svg { color: var(--home-teal); }
+.founder-link { display: inline-flex; align-items: center; gap: 8px; color: var(--home-teal); font-size: 12px; font-weight: 750; transition: gap .2s ease; }
+.founder-link:hover { gap: 12px; }
+
+.founder-signoff {
+  display: flex;
+  width: fit-content;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-top: 21px;
+  padding: 10px 17px 9px;
+  border-radius: 11px;
+  background: #143b3c;
+}
+
+.founder-signoff img { display: block; width: 145px; height: 43px; object-fit: contain; filter: brightness(0) invert(1); }
+.founder-signoff span { color: rgba(255, 255, 255, .75); font-size: 9px; letter-spacing: .1em; }
+
+@media (max-width: 900px) {
+  .founder-inner { grid-template-columns: minmax(240px, .78fr) minmax(0, 1.22fr); gap: 36px; }
+  .founder-portrait { min-height: 400px; }
+  .founder-photo-caption { right: 9px; left: 9px; padding: 11px; }
+  .founder-photo-caption small { font-size: 8px; }
+  .founder-principles { gap: 7px; }
+}
+
+@media (max-width: 680px) {
+  .founder-section { padding: 76px 24px; }
+  .founder-inner { grid-template-columns: 1fr; gap: 43px; }
+  .founder-portrait-wrap { width: min(100%, 380px); padding: 14px 18px 34px 0; }
+  .founder-portrait { min-height: clamp(350px, 105vw, 445px); }
+  .founder-copy { max-width: 560px; }
+  .founder-copy h2 { font-size: clamp(41px, 11vw, 54px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .founder-link { transition: none; }
+}

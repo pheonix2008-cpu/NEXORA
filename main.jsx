@@ -12,6 +12,7 @@ import './student-dashboard.css'
 import './dashboard-modern.css'
 import './NexoraMascot.css'
 import './homepage-refresh.css'
+import './founder.css'
 import './motion'
 
 createRoot(document.getElementById('root')).render(

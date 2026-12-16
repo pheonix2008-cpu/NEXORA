@@ -16,6 +16,22 @@ const initialForm = { name: '', email: '', phone: '', classLevel: 'Class 11', ex
 const initialVacancies = 20
 const promisesStorageKey = 'nexora_promises'
 const whatsappNumber = '919834914247'
+const homeParticleOrbits = [
+  { className: 'home-particle-orbit home-particle-orbit-outer', count: 72, radius: 310 },
+  { className: 'home-particle-orbit home-particle-orbit-inner', count: 56, radius: 280 },
+].map(orbit => ({
+  ...orbit,
+  particles: Array.from({ length: orbit.count }, (_, index) => {
+    const angle = index * 2.399963229728653
+    const radius = orbit.radius + ((index * 17) % 25) - 12
+    return {
+      cx: 300 + Math.cos(angle) * radius,
+      cy: 260 + Math.sin(angle) * radius * .94,
+      r: 1.1 + (index % 4) * .55,
+      opacity: .35 + (index % 6) * .1,
+    }
+  }),
+}))
 
 function readPromises() {
   try {
@@ -262,6 +278,11 @@ What I need help with: ${lead.goal || 'Not provided'}`
         </div>
         <div className="home-hero-art" data-reveal="right" aria-label="Preview of a personalized student study plan">
           <div className="home-art-glow" aria-hidden="true"/>
+          <svg className="home-particle-field" viewBox="0 0 600 520" aria-hidden="true" focusable="false">
+            {homeParticleOrbits.map(orbit => <g className={orbit.className} key={orbit.className}>
+              {orbit.particles.map((particle, index) => <circle key={index} {...particle}/>)}
+            </g>)}
+          </svg>
           <svg className="home-network" viewBox="0 0 600 520" aria-hidden="true" focusable="false">
             <path d="M38 118C126 34 174 56 241 123S375 193 558 75"/>
             <path d="M14 334C130 252 185 275 254 333S412 391 585 283"/>

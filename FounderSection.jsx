@@ -34,7 +34,6 @@ function FounderSection() {
           </div>
           <div className="founder-vision-footer"><span><GraduationCap size={15}/> Built around students</span><ArrowUpRight size={16}/></div>
         </div>
-        <div className="founder-visual-note"><span className="founder-caption-mark"><BrainCircuit size={16}/></span><span><strong>Technology, with care</strong><small>Always student-first</small></span></div>
       </div>
 
       <div className="founder-copy" data-reveal="right">

@@ -347,8 +347,6 @@ What I need help with: ${lead.goal || 'Not provided'}`
         </div>
       </section>
 
-      <FounderSection/>
-
       <section className="section programs-section" id="programs">
         <SectionTitle eyebrow="WHERE YOU ARE MATTERS" title={<>Support for the stage<br/>you're <em>in.</em></>} text="Guidance for students exploring medical and engineering pathways. The right plan depends on your goals and current level."/>
         <div className="program-grid">{programs.map((p, i) => <article className="program-card" data-reveal key={p.tag}><div className="program-top"><span>{p.tag}</span><span className="program-index">0{i+1}</span></div><h3>{p.title}</h3><p>{p.desc}</p><ul>{p.points.map(point => <li key={point}><Check size={15}/>{point}</li>)}</ul><a href="#enquire">Talk about your goals <ArrowUpRight size={16}/></a></article>)}</div>
@@ -432,6 +430,8 @@ What I need help with: ${lead.goal || 'Not provided'}`
           </div>
         </div>
       </section>
+
+      <FounderSection/>
     </main>
 
     <footer className="footer"><div className="footer-main" data-reveal><a className="brand footer-brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve" /></a><p>Your next step, made clearer.</p><div className="footer-links"><a href="#approach">Approach</a><a href="#programs">Guidance</a><a href="#faq">FAQs</a><a href="#enquire">Contact</a><a className="footer-promise-link" href="#promises">Our promises</a></div></div><div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div><div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div></footer>

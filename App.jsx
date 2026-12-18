@@ -4,9 +4,9 @@ import AdminDashboard from './AdminDashboard'
 import MentorDashboard from './MentorDashboard'
 import StudentDashboard from './StudentDashboard'
 import PromisesPage from './PromisesPage'
-import FounderSection from './FounderSection'
 import SectionTitle from './SectionTitle'
 import NexoraMascot from './NexoraMascot'
+import TeamPage from './TeamPage'
 import { contactInfo } from './contactInfo'
 import { defaultPromises } from './promiseData'
 import { programs, faqs } from './site'
@@ -47,7 +47,9 @@ function readPromises() {
 }
 
 function App() {
-  const [introState, setIntroState] = useState('entering')
+  const [route, setRoute] = useState(window.location.pathname)
+  const isTeamRoute = route === '/team'
+  const [introState, setIntroState] = useState(isTeamRoute ? 'done' : 'entering')
   const [form, setForm] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
   const [openFaq, setOpenFaq] = useState(0)
@@ -73,7 +75,41 @@ function App() {
     setIntroState('done')
   }
 
+  const navigate = useCallback((event, href) => {
+    if (event?.button !== undefined && event.button !== 0) return
+    if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.altKey) return
+    event?.preventDefault()
+    setMobileOpen(false)
+
+    const [pathname, hash] = href.split('#')
+    if (pathname || href.startsWith('/')) {
+      window.history.pushState({}, '', href)
+      setRoute(pathname || '/')
+      window.requestAnimationFrame(() => {
+        if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' })
+        else window.scrollTo({ top: 0, behavior: 'smooth' })
+      })
+    }
+  }, [])
+
   useEffect(() => {
+    const handlePopState = () => setRoute(window.location.pathname)
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    window.requestAnimationFrame(() => {
+      if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
+      else if (isTeamRoute) window.scrollTo({ top: 0 })
+    })
+  }, [isTeamRoute])
+
+  useEffect(() => {
+    if (isTeamRoute) {
+      setIntroState('done')
+      return
+    }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setIntroState('done')
       return
@@ -85,7 +121,7 @@ function App() {
       window.clearTimeout(leaveTimer)
       window.clearTimeout(removeTimer)
     }
-  }, [])
+  }, [isTeamRoute])
 
   useEffect(() => {
     let active = true
@@ -208,9 +244,14 @@ What I need help with: ${lead.goal || 'Not provided'}`
     setEnquiryCount(nextLeads.length)
   }, [])
 
-  const nav = <><a href="#approach" onClick={() => setMobileOpen(false)}>Our approach</a><a href="#founder" onClick={() => setMobileOpen(false)}>Founder</a><a href="#programs" onClick={() => setMobileOpen(false)}>Guidance</a><a href="#faq" onClick={() => setMobileOpen(false)}>FAQs</a></>
+  const nav = <>
+    <a href={isTeamRoute ? '/#approach' : '#approach'} onClick={isTeamRoute ? event => navigate(event, '/#approach') : () => setMobileOpen(false)}>Our approach</a>
+    <a href="/team" onClick={event => navigate(event, '/team')}>Team</a>
+    <a href={isTeamRoute ? '/#programs' : '#programs'} onClick={isTeamRoute ? event => navigate(event, '/#programs') : () => setMobileOpen(false)}>Guidance</a>
+    <a href={isTeamRoute ? '/#faq' : '#faq'} onClick={isTeamRoute ? event => navigate(event, '/#faq') : () => setMobileOpen(false)}>FAQs</a>
+  </>
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${isTeamRoute ? 'team-route' : ''}`}>
     <div className="home-scroll-progress" aria-hidden="true"><span/></div>
     <div className="nexora-fixed-backdrop" aria-hidden="true">
       <div className="nexora-classroom-image"/>
@@ -253,18 +294,18 @@ What I need help with: ${lead.goal || 'Not provided'}`
       <div className="page-intro-progress" aria-hidden="true"><span/></div>
     </div>}
     <header className="site-header">
-      <a className="brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo-header.png?v=1" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
+      <a className="brand" href="/" onClick={event => navigate(event, '/')} aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo-header.png?v=1" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
       <nav className="desktop-nav">{nav}</nav>
-      <a className="header-promises" href="#promises"><ShieldCheck size={15}/> Our promises</a>
+      <a className="header-promises" href={isTeamRoute ? '/#promises' : '#promises'} onClick={isTeamRoute ? event => navigate(event, '/#promises') : undefined}><ShieldCheck size={15}/> Our promises</a>
       <button className="header-student" type="button" onClick={() => setStudentOpen(true)}>Student portal</button>
       <button className="header-admin" type="button" onClick={() => setMentorOpen(true)}>Mentor portal</button>
       <button className="header-admin" type="button" onClick={() => setAdminOpen(true)}>Admin login</button>
-      <a className="header-cta" href="#enquire">Get started <ArrowUpRight size={16}/></a>
+      <a className="header-cta" href={isTeamRoute ? '/#enquire' : '#enquire'} onClick={isTeamRoute ? event => navigate(event, '/#enquire') : undefined}>Get started <ArrowUpRight size={16}/></a>
       <button className="menu-toggle" aria-label="Toggle menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button>
     </header>
-    {mobileOpen && <nav className="mobile-nav">{nav}<a href="#enquire" onClick={() => setMobileOpen(false)}>Get started <ArrowRight size={15}/></a><a className="mobile-promises" href="#promises" onClick={() => setMobileOpen(false)}><ShieldCheck size={16}/> Our promises</a><button className="mobile-student" type="button" onClick={() => { setMobileOpen(false); setStudentOpen(true) }}>Student portal</button><button className="mobile-admin" type="button" onClick={() => { setMobileOpen(false); setMentorOpen(true) }}>Mentor portal</button><button className="mobile-admin" type="button" onClick={() => { setMobileOpen(false); setAdminOpen(true) }}>Admin login</button></nav>}
+    {mobileOpen && <nav className="mobile-nav">{nav}<a href={isTeamRoute ? '/#enquire' : '#enquire'} onClick={isTeamRoute ? event => navigate(event, '/#enquire') : () => setMobileOpen(false)}>Get started <ArrowRight size={15}/></a><a className="mobile-promises" href={isTeamRoute ? '/#promises' : '#promises'} onClick={isTeamRoute ? event => navigate(event, '/#promises') : () => setMobileOpen(false)}><ShieldCheck size={16}/> Our promises</a><button className="mobile-student" type="button" onClick={() => { setMobileOpen(false); setStudentOpen(true) }}>Student portal</button><button className="mobile-admin" type="button" onClick={() => { setMobileOpen(false); setMentorOpen(true) }}>Mentor portal</button><button className="mobile-admin" type="button" onClick={() => { setMobileOpen(false); setAdminOpen(true) }}>Admin login</button></nav>}
 
-    <main className="home-page-motion">
+    {isTeamRoute ? <TeamPage onNavigateHome={event => navigate(event, '/')}/> : <main className="home-page-motion">
       <section className="home-hero" aria-labelledby="home-hero-title">
         <div className="home-hero-copy" data-reveal="left">
           <span className="home-hero-kicker"><span/> GUIDANCE FOR YOUR NEXT STEP</span>
@@ -373,6 +414,19 @@ What I need help with: ${lead.goal || 'Not provided'}`
         <div className="program-grid">{programs.map((p, i) => <article className="program-card" data-reveal key={p.tag}><div className="program-top"><span>{p.tag}</span><span className="program-index">0{i+1}</span></div><h3>{p.title}</h3><p>{p.desc}</p><ul>{p.points.map(point => <li key={point}><Check size={15}/>{point}</li>)}</ul><a href="#enquire">Talk about your goals <ArrowUpRight size={16}/></a></article>)}</div>
       </section>
 
+      <section className="team-teaser" id="team" aria-labelledby="team-teaser-title" data-reveal>
+        <div className="team-teaser-copy">
+          <span className="eyebrow">THE PEOPLE BEHIND NEXORA</span>
+          <h2 id="team-teaser-title">The people behind<br/><em>Nexora.</em></h2>
+          <p className="team-teaser-subtitle">Meet the minds, passion and dedication driving our vision forward.</p>
+          <p className="team-teaser-description">Different skills. Different perspectives. One shared vision. Together, we're building a better learning experience for every student.</p>
+        </div>
+        <a className="team-teaser-link" href="/team" onClick={event => navigate(event, '/team')} aria-label="Meet Our Team">
+          <span>Meet Our Team</span><ArrowRight size={17}/>
+        </a>
+        <div className="team-teaser-people" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
+      </section>
+
       <section className="guide-section" id="nexora-guide">
         <div className="guide-copy" data-reveal="left"><span className="eyebrow">MEET YOUR FIRST GUIDE</span><h2>Not sure where<br/>to <em>begin?</em></h2><p>Put your question into words. The Nexora Guide demo helps organise common preparation questions and point you towards a sensible next step.</p><div className="guide-note"><ShieldCheck size={18}/><span>For guidance only. Important decisions are reviewed with a human mentor.</span></div></div>
         <div className="chat-panel" data-reveal="right">        <div className="chat-head"><div className="chat-avatar"><Sparkles size={17}/></div><div><b>Nexora Guide</b><small><span/> Live academic assistant</small></div><span className="chat-beta">BETA</span></div><div className="chat-body" aria-live="polite"><div className="chat-bubble bot">Hey! Ask about a Class 11 or 12 concept, NEET, CET, JEE, Boards or your next step.</div>{guideLoading && <div className="chat-bubble bot chat-loading" role="status" aria-label="Nexora Guide is preparing a response"><span/><span/><span/><span className="visually-hidden">Nexora Guide is typing</span></div>}{guideAnswer && <><div className="chat-bubble user">{guideQuestion}</div><div className="chat-bubble bot chat-response">{guideAnswer}</div></>}</div><form className="chat-input" onSubmit={askGuide}><input value={question} onChange={e => setQuestion(e.target.value)} placeholder="e.g. Explain Newton's laws" aria-label="Ask Nexora Guide" required disabled={guideLoading}/><button type="submit" aria-label={guideLoading ? 'Preparing answer' : 'Send question'} disabled={guideLoading}>{guideLoading ? <LoaderCircle size={18}/> : <ArrowRight size={18}/>}</button></form><p className="demo-disclaimer">AI guidance can contain errors. Verify official syllabus and admission details.</p></div>
@@ -452,14 +506,29 @@ What I need help with: ${lead.goal || 'Not provided'}`
         </div>
       </section>
 
-      <FounderSection/>
-    </main>
+    </main>}
 
-    <footer className="footer"><div className="footer-main" data-reveal><a className="brand footer-brand" href="/" aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve" /></a><p>Your next step, made clearer.</p><div className="footer-links"><a href="#approach">Approach</a><a href="#programs">Guidance</a><a href="#faq">FAQs</a><a href="#enquire">Contact</a><a className="footer-promise-link" href="#promises">Our promises</a></div></div><div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div><div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div></footer>
+    <footer className="footer">
+      <div className="footer-main" data-reveal>
+        <a className="brand footer-brand" href="/" onClick={event => navigate(event, '/')} aria-label="Nexora home"><img className="brand-logo" src="/nexora-logo.png?v=3" alt="Nexora logo: Learn, Prepare, Achieve" /></a>
+        <p>Your next step, made clearer.</p>
+        <div className="footer-links">
+          <a href={isTeamRoute ? '/#approach' : '#approach'} onClick={isTeamRoute ? event => navigate(event, '/#approach') : undefined}>Approach</a>
+          <a href="/team" onClick={event => navigate(event, '/team')}>Team</a>
+          <a href={isTeamRoute ? '/#programs' : '#programs'} onClick={isTeamRoute ? event => navigate(event, '/#programs') : undefined}>Guidance</a>
+          <a href={isTeamRoute ? '/#faq' : '#faq'} onClick={isTeamRoute ? event => navigate(event, '/#faq') : undefined}>FAQs</a>
+          <a href={isTeamRoute ? '/#enquire' : '#enquire'} onClick={isTeamRoute ? event => navigate(event, '/#enquire') : undefined}>Contact</a>
+          <a className="footer-promise-link" href={isTeamRoute ? '/#promises' : '#promises'} onClick={isTeamRoute ? event => navigate(event, '/#promises') : undefined}>Our promises</a>
+        </div>
+      </div>
+      <div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div>
+      <div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div>
+    </footer>
+
     <AdminDashboard open={adminOpen} promises={promises} onClose={() => setAdminOpen(false)} onLeadsChange={updateEnquiryCount} onSavePromises={savePromises}/>
     <MentorDashboard open={mentorOpen} onClose={() => setMentorOpen(false)}/>
     {studentOpen && <StudentDashboard onClose={() => setStudentOpen(false)}/>}
-    {!adminOpen && !mentorOpen && !studentOpen && <NexoraMascot context="home" onEnquiry={submitMascotEnquiry} saving={enquirySubmitting}/>}
+    {!isTeamRoute && !adminOpen && !mentorOpen && !studentOpen && <NexoraMascot context="home" onEnquiry={submitMascotEnquiry} saving={enquirySubmitting}/>}
   </div>
 }
 

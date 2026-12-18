@@ -12,8 +12,8 @@ import './student-dashboard.css'
 import './dashboard-modern.css'
 import './NexoraMascot.css'
 import './homepage-refresh.css'
-import './founder.css'
 import './motion'
+import './team.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>

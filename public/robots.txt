@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /student
+Disallow: /mentor
+Disallow: /login
+Disallow: /auth
+
+Sitemap: https://nexoraedu.live/sitemap.xml

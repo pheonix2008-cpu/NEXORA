@@ -99,6 +99,36 @@ function App() {
   }, [])
 
   useEffect(() => {
+    const teamPage = route === '/team'
+    const canonicalUrl = teamPage
+      ? 'https://nexoraedu.live/team'
+      : 'https://nexoraedu.live/'
+    const description = teamPage
+      ? 'Meet the Nexora team bringing together technology, creativity, strategy, and dedication to support student success.'
+      : 'Nexora — practical guidance for your next academic step.'
+
+    document.title = teamPage
+      ? 'Our Team | Nexora'
+      : 'Nexora | Your next step, made clearer'
+
+    let canonical = document.querySelector('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.setAttribute('rel', 'canonical')
+      document.head.appendChild(canonical)
+    }
+    canonical.setAttribute('href', canonicalUrl)
+
+    let descriptionMeta = document.querySelector('meta[name="description"]')
+    if (!descriptionMeta) {
+      descriptionMeta = document.createElement('meta')
+      descriptionMeta.setAttribute('name', 'description')
+      document.head.appendChild(descriptionMeta)
+    }
+    descriptionMeta.setAttribute('content', description)
+  }, [route])
+
+  useEffect(() => {
     window.requestAnimationFrame(() => {
       if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
       else if (isTeamRoute) window.scrollTo({ top: 0 })

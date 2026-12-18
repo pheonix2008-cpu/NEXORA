@@ -12,7 +12,7 @@ function TeamPage({ onNavigateHome }) {
   const heroRef = useRef(null)
 
   const splitName = name => name.split(' ').map((word, wordIndex, words) => (
-    <span className="team-name-word" key={`${word}-${wordIndex}`} aria-hidden="true">
+    <span className="team-name-word" key={`${word}-${wordIndex}`}>
       {[...word].map((letter, letterIndex) => (
         <span
           className="team-name-letter"
@@ -119,8 +119,8 @@ function TeamPage({ onNavigateHome }) {
               rotationX: direction * 10,
               rotationY: direction * 5,
               scale: .88,
-              opacity: 0,
-              filter: 'saturate(.35) brightness(.55)',
+              opacity: 1,
+              filter: 'saturate(.75) brightness(.82)',
             }, {
               y: 0,
               x: 0,
@@ -133,23 +133,7 @@ function TeamPage({ onNavigateHome }) {
               ease: 'expo.out',
             })
 
-          gsap.fromTo(letters, {
-            yPercent: 120,
-            rotateX: -70,
-            opacity: 0,
-          }, {
-            yPercent: 0,
-            rotateX: 0,
-            opacity: 1,
-            duration: .9,
-            stagger: .035,
-            ease: 'back.out(1.25)',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 76%',
-              once: true,
-            },
-          })
+          gsap.set(letters, { yPercent: 0, rotateX: 0, opacity: 1 })
 
           gsap.fromTo([designation, introduction, indexMark], {
             y: 24,
@@ -272,6 +256,10 @@ function TeamPage({ onNavigateHome }) {
     }, { threshold: 0.14, rootMargin: '0px 0px -7%' })
 
     cards.forEach(card => observer.observe(card))
+    const revealFallback = window.setTimeout(() => {
+      cards.forEach(card => card.classList.add('is-visible'))
+      ScrollTrigger.refresh()
+    }, 1800)
     const finePointer = window.matchMedia('(pointer: fine)').matches
     let scrollFrame = 0
     const handleScroll = () => {
@@ -316,6 +304,7 @@ function TeamPage({ onNavigateHome }) {
 
     return () => {
       observer.disconnect()
+      window.clearTimeout(revealFallback)
       cleanups.forEach(cleanup => cleanup())
     }
   }, [])

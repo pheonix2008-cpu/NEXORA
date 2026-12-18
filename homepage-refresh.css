@@ -241,10 +241,19 @@ html { scroll-behavior: smooth; }
 .footer-links a:hover, .footer-contact a:hover { color: #c3de9b; }
 .footer-contact strong { color: #c3de9b; }
 .footer-bottom { border-top-color: rgba(226, 239, 230, .17); color: #adc1b8; }
-.footer-bottom > span:first-child {
+.footer-bottom {
+  flex-wrap: wrap;
+}
+.footer-copyright {
+  order: 99;
+  flex-basis: 100%;
+  width: 100%;
+  padding-top: 14px;
   color: #f4f8f5;
   font-size: 11px;
   font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
 }
 .admin-toggle { color: inherit; }
 

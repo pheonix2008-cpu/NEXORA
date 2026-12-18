@@ -241,17 +241,12 @@ html { scroll-behavior: smooth; }
 .footer-links a:hover, .footer-contact a:hover { color: #c3de9b; }
 .footer-contact strong { color: #c3de9b; }
 .footer-bottom { border-top-color: rgba(226, 239, 230, .17); color: #adc1b8; }
-.admin-toggle { color: inherit; }
-.footer-legal {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  padding: 14px 0 0;
-  color: #adc1b8;
-  font-size: 9px;
-  line-height: 1.5;
-  text-align: center;
+.footer-bottom > span:first-child {
+  color: #f4f8f5;
+  font-size: 11px;
+  font-weight: 600;
 }
+.admin-toggle { color: inherit; }
 
 @keyframes home-card-arrive { from { opacity: 0; transform: translate3d(0, 18px, 0) rotate(1.1deg); } to { opacity: 1; transform: translate3d(0, 0, 0) rotate(1.1deg); } }
 @keyframes home-float-in { from { opacity: 0; transform: translate3d(10px, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }

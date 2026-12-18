@@ -522,7 +522,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
         </div>
       </div>
       <div className="footer-contact" data-reveal><strong>Contact</strong><span>{contactInfo.name}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a><a href={`tel:${contactInfo.phoneLink}`}>{contactInfo.phone}</a></div>
-      <div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} Nexora. All rights reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div>
+      <div className="footer-bottom" data-reveal><span>© 2026 NexoraEdu | All Rights Reserved.</span><span>Guidance, not guarantees.</span><button onClick={() => setMentorOpen(true)} className="admin-toggle">Mentor portal</button><button onClick={() => setAdminOpen(true)} className="admin-toggle">Admin</button></div>
     </footer>
 
     <AdminDashboard open={adminOpen} promises={promises} onClose={() => setAdminOpen(false)} onLeadsChange={updateEnquiryCount} onSavePromises={savePromises}/>

@@ -486,16 +486,38 @@ function readSignedSessionToken(token) {
 function requireSameOrigin(request) {
   const origin = request.headers.origin
   if (!origin) return
-  const expected = process.env.PUBLIC_APP_ORIGIN
-    ? new URL(process.env.PUBLIC_APP_ORIGIN).origin
-    : `${request.headers['x-forwarded-proto'] || 'http'}://${production ? request.headers.host : request.headers['x-forwarded-host'] || request.headers.host}`
   let actual
   try {
     actual = new URL(origin).origin
   } catch {
     throw new HttpError(403, 'Request origin is not allowed.')
   }
-  if (actual !== expected) throw new HttpError(403, 'Request origin is not allowed.')
+
+  const allowedOrigins = new Set()
+  if (process.env.PUBLIC_APP_ORIGIN) {
+    try {
+      const configured = new URL(process.env.PUBLIC_APP_ORIGIN)
+      allowedOrigins.add(configured.origin)
+      if (configured.hostname === 'nexoraedu.live' || configured.hostname === 'www.nexoraedu.live') {
+        allowedOrigins.add('https://nexoraedu.live')
+        allowedOrigins.add('https://www.nexoraedu.live')
+      }
+    } catch {
+      throw new HttpError(500, 'PUBLIC_APP_ORIGIN is not configured correctly.')
+    }
+  }
+
+  const forwardedProto = request.headers['x-forwarded-proto'] || 'http'
+  const forwardedHost = request.headers['x-forwarded-host'] || request.headers.host
+  if (forwardedHost) allowedOrigins.add(`${forwardedProto}://${forwardedHost}`)
+  if (request.headers.host) allowedOrigins.add(`${forwardedProto}://${request.headers.host}`)
+
+  if (vercelRuntime) {
+    allowedOrigins.add('https://nexoraedu.live')
+    allowedOrigins.add('https://www.nexoraedu.live')
+  }
+
+  if (!allowedOrigins.has(actual)) throw new HttpError(403, 'Request origin is not allowed.')
 }
 
 function sessionFor(request, role) {

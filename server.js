@@ -52,9 +52,22 @@ const mimeTypes = {
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp',
+  '.xml': 'application/xml; charset=utf-8',
 }
 
+if (production) {
+  for (const [name, value] of [
+    ['STUDENT_ACCESS_CODE', process.env.STUDENT_ACCESS_CODE],
+    ['ADMIN_PASSWORD', process.env.ADMIN_PASSWORD],
+    ['MENTOR_PASSWORD', process.env.MENTOR_PASSWORD],
+  ]) {
+    if (!/^\d{4}$/.test(String(value || '').trim())) {
+      throw new Error(`${name} is required in production and must be exactly 4 digits.`)
+    }
+  }
+}
 if (!/^\d{4}$/.test(accessCode)) throw new Error('STUDENT_ACCESS_CODE must be exactly 4 digits.')
 if (!/^\d{4}$/.test(adminPassword)) throw new Error('ADMIN_PASSWORD must be exactly 4 digits.')
 if (!/^\d{4}$/.test(mentorPassword)) throw new Error('MENTOR_PASSWORD must be exactly 4 digits. Set it in the server environment.')
@@ -1652,6 +1665,9 @@ async function handleApi(request, response, url) {
     const body = await readJsonBody(request)
     const email = cleanEmail(body.email)
     const submittedAccessCode = typeof body.accessCode === 'string' ? body.accessCode.trim() : ''
+    if (!/^\d{4}$/.test(submittedAccessCode)) {
+      throw new HttpError(400, 'Enter the 4-digit student access code.')
+    }
     const activeStudent = db.prepare(`
       SELECT 1 FROM students
       WHERE email = ? AND EXISTS (
@@ -1963,6 +1979,9 @@ async function handleApi(request, response, url) {
     const body = await readJsonBody(request)
     const email = cleanEmail(body.email)
     const submittedPassword = typeof body.password === 'string' ? body.password.trim() : ''
+    if (!/^\d{4}$/.test(submittedPassword)) {
+      throw new HttpError(400, 'Enter the 4-digit mentor password.')
+    }
     const passwordMatches = safeEqual(submittedPassword, mentorPassword)
     const mentor = validEmail(email) ? mentorForEmail(email) : null
     if (!mentor || !passwordMatches) throw new HttpError(401, 'Mentor email or password is incorrect.')
@@ -2055,6 +2074,9 @@ async function handleApi(request, response, url) {
     checkRateLimit(`admin-login:${ip}`, 8, 15 * 60 * 1000)
     const body = await readJsonBody(request)
     const submittedPassword = typeof body.password === 'string' ? body.password.trim() : ''
+    if (!/^\d{4}$/.test(submittedPassword)) {
+      throw new HttpError(400, 'Enter the 4-digit admin password.')
+    }
     if (!safeEqual(submittedPassword, adminPassword)) throw new HttpError(401, 'Incorrect admin password.')
     const cookie = createSession('admin', 'admin', adminCookie)
     sendJson(response, 200, { ok: true }, { 'Set-Cookie': cookie })

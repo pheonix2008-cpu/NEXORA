@@ -277,7 +277,7 @@ function MentorDashboard({ open, onClose }) {
         <label htmlFor="mentor-email">Mentor contact email</label>
         <input id="mentor-email" type="email" autoComplete="username" value={email} onChange={event => { setEmail(event.target.value); setLoginError('') }} placeholder="mentor@example.com" required/>
         <label htmlFor="mentor-password">Mentor password</label>
-        <input id="mentor-password" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="current-password" value={password} onChange={event => { setPassword(event.target.value); setLoginError('') }} placeholder="Enter 4-digit password" required/>
+        <input id="mentor-password" type="password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} autoComplete="current-password" value={password} onChange={event => { setPassword(event.target.value.replace(/\D/g, '').slice(0, 4)); setLoginError('') }} placeholder="Enter 4-digit password" required/>
         {loginError && <span className="admin-login-error" role="alert">{loginError}</span>}
         <button className="admin-login-button" type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Open mentor dashboard'}</button>
         <small>Only students assigned to your mentor profile are shown here.</small>

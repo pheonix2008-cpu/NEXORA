@@ -304,7 +304,7 @@ function StudentDashboard({ onClose }) {
           <label htmlFor="student-login-email">Enquiry email</label>
           <input id="student-login-email" type="email" autoComplete="off" value={email} onChange={event => { setEmail(event.target.value); setLoginError('') }} placeholder="The email used in your enquiry" required autoFocus/>
           <label htmlFor="student-access-code">Student access code</label>
-          <input id="student-access-code" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="off" value={accessCode} onChange={event => { setAccessCode(event.target.value); setLoginError('') }} placeholder="Enter 4-digit access code" required/>
+          <input id="student-access-code" type="password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} autoComplete="off" value={accessCode} onChange={event => { setAccessCode(event.target.value.replace(/\D/g, '').slice(0, 4)); setLoginError('') }} placeholder="Enter 4-digit access code" required/>
           {loginError && <span className="student-form-error" role="alert">{loginError}</span>}
           <button type="submit" disabled={authLoading}>{authLoading ? 'Signing in…' : 'Open my dashboard'} <ChevronRight size={17}/></button>
         </form>

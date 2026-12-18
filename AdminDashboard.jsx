@@ -891,7 +891,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
         <h3>Admin access</h3>
         <p>Enter the server-verified admin password to continue.</p>
         <label htmlFor="admin-password">Password</label>
-        <input id="admin-password" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="current-password" value={password} onChange={e => { setPassword(e.target.value); setError('') }} placeholder="Enter 4-digit password" required/>
+        <input id="admin-password" type="password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} autoComplete="current-password" value={password} onChange={e => { setPassword(e.target.value.replace(/\D/g, '').slice(0, 4)); setError('') }} placeholder="Enter 4-digit password" required/>
         {error && <span className="admin-login-error" role="alert">{error}</span>}
         <button className="admin-login-button" type="submit" disabled={loading}>{loading ? 'Checking…' : 'Unlock dashboard'}</button>
         <small>Admin access is validated by the Nexora server. Configure its password in the server environment.</small>

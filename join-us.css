@@ -530,3 +530,204 @@
     animation: none;
   }
 }
+
+/* Homepage-matched dark glass theme */
+.join-page {
+  background: #09191b;
+  color: #f4f8f5;
+}
+
+.join-hero {
+  background:
+    radial-gradient(ellipse at 78% 34%, rgba(185, 215, 141, .12), transparent 35%),
+    linear-gradient(135deg, rgba(9, 25, 27, .96), rgba(13, 43, 45, .88));
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+}
+
+.join-hero h1,
+.join-section-heading h2,
+.join-detail-content h2,
+.join-detail-aside h2,
+.join-application h2,
+.join-benefit-grid h3,
+.join-vacancy-card h3,
+.join-team-card-main strong,
+.join-team-card-small strong,
+.join-empty h3,
+.join-loading {
+  color: #f4f8f5;
+}
+
+.join-hero h1 em,
+.join-kicker,
+.join-categories .join-kicker,
+.join-vacancy-top > span,
+.join-team-card-main small,
+.join-detail-hero .join-kicker {
+  color: #c7e58e;
+}
+
+.join-hero-copy > p,
+.join-section-heading p,
+.join-benefit-grid p,
+.join-vacancy-card > p,
+.join-detail-content p,
+.join-detail-aside p,
+.join-form label,
+.join-empty p,
+.join-loading,
+.join-team-card-main small,
+.join-team-status,
+.join-team-card-small small {
+  color: #b5c7c0;
+}
+
+.join-primary {
+  background: #b9d78d;
+  color: #17383a;
+  border: 0;
+  box-shadow: 0 10px 24px rgba(185, 215, 141, .12);
+}
+
+.join-primary:hover {
+  background: #c7e58e;
+  color: #17383a;
+}
+
+.join-secondary {
+  background: rgba(205, 232, 216, .08);
+  border: 1px solid rgba(205, 232, 216, .16);
+  color: #edf5f1;
+}
+
+.join-why,
+.join-opportunities,
+.join-detail-grid,
+.join-detail-page,
+.join-application {
+  background:
+    linear-gradient(135deg, rgba(9, 25, 27, .94), rgba(13, 43, 45, .88));
+  border-color: rgba(205, 232, 216, .10);
+  backdrop-filter: blur(10px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(115%);
+}
+
+.join-categories,
+.join-detail-hero {
+  background:
+    radial-gradient(ellipse at 82% 20%, rgba(185, 215, 141, .10), transparent 28rem),
+    linear-gradient(135deg, rgba(7, 23, 25, .98), rgba(13, 43, 45, .94));
+}
+
+.join-benefit-grid article,
+.join-benefit-grid article:nth-child(2),
+.join-benefit-grid article:nth-child(5),
+.join-vacancy-card,
+.join-detail-aside,
+.join-empty,
+.join-loading,
+.join-success {
+  background: rgba(205, 232, 216, .055);
+  border: 1px solid rgba(205, 232, 216, .12);
+  box-shadow: 0 18px 50px rgba(0, 10, 11, .18);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.join-benefit-grid article:hover,
+.join-category-grid article:hover,
+.join-vacancy-card:hover {
+  border-color: rgba(199, 229, 142, .28);
+  box-shadow: 0 24px 65px rgba(0, 10, 11, .26);
+}
+
+.join-benefit-grid article>svg,
+.join-benefit-grid article>.join-spark-icon,
+.join-category-icon,
+.join-vacancy-tags span {
+  background: rgba(199, 229, 142, .12);
+  color: #c7e58e;
+}
+
+.join-category-grid article {
+  background: rgba(205, 232, 216, .055);
+  border-color: rgba(205, 232, 216, .12);
+}
+
+.join-category-grid p {
+  color: #b5c7c0;
+}
+
+.join-category-grid button,
+.join-back {
+  color: #c7e58e;
+}
+
+.join-filters input,
+.join-filters select,
+.join-form input,
+.join-form textarea,
+.join-admin-app-filters input,
+.join-admin-app-filters select,
+.join-admin-application textarea,
+.join-admin-application select {
+  background: rgba(205, 232, 216, .055);
+  border-color: rgba(205, 232, 216, .15);
+  color: #f4f8f5;
+}
+
+.join-filters input::placeholder,
+.join-form input::placeholder,
+.join-form textarea::placeholder {
+  color: #91a79f;
+}
+
+.join-filters select option,
+.join-form select option {
+  background: #102b2d;
+  color: #f4f8f5;
+}
+
+.join-search svg {
+  color: #b9d78d;
+}
+
+.join-team-card {
+  background: rgba(16, 43, 45, .92);
+  border-color: rgba(205, 232, 216, .16);
+  box-shadow: 0 30px 80px rgba(0, 10, 11, .32);
+}
+
+.join-team-card-main > div,
+.join-detail-aside > div {
+  border-color: rgba(205, 232, 216, .10);
+}
+
+.join-team-status,
+.join-team-card-small small {
+  color: #b5c7c0;
+}
+
+.join-team-card-small > span,
+.join-success > span {
+  background: rgba(199, 229, 142, .12);
+  color: #c7e58e;
+}
+
+.join-file-field > span {
+  background: rgba(205, 232, 216, .055);
+  border-color: rgba(205, 232, 216, .15);
+}
+
+.join-form-error {
+  color: #ffd8d8;
+  background: rgba(157, 47, 47, .24);
+  border: 1px solid rgba(255, 180, 180, .18);
+}
+
+.join-meta span {
+  background: rgba(205, 232, 216, .055);
+  border-color: rgba(205, 232, 216, .15);
+  color: #d9e3df;
+}

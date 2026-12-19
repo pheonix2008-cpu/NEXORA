@@ -123,6 +123,7 @@ function JoinUsPage({ slug, onNavigate }) {
     return <main className="join-page join-detail-page">
       <section className="join-detail-hero" data-join-reveal>
         <button className="join-back" type="button" onClick={event => onNavigate(event, '/join-us')}>← All opportunities</button>
+        <img className="join-detail-logo" src="/nexora-logo-header.png?v=1" alt="Nexora"/>
         <span className="join-kicker">{selectedOpportunity.category}</span>
         <h1>{selectedOpportunity.title}</h1>
         <div className="join-meta">
@@ -185,6 +186,7 @@ function JoinUsPage({ slug, onNavigate }) {
       <div className="join-orb join-orb-one"/>
       <div className="join-orb join-orb-two"/>
       <div className="join-hero-copy" data-join-reveal>
+        <img className="join-hero-logo" src="/nexora-logo-header.png?v=1" alt="Nexora"/>
         <span className="join-kicker">Careers at Nexora</span>
         <h1>Be Part of Something <em>Bigger.</em></h1>
         <p>Every great idea begins with people who believe in it. At Nexora, we're building more than an education platform. We're building an ecosystem driven by innovation, collaboration and ambition. Come build it with us.</p>
@@ -193,7 +195,35 @@ function JoinUsPage({ slug, onNavigate }) {
           <button className="join-secondary" type="button" onClick={event => onNavigate(event, '/#approach')}>Discover Nexora <ArrowUpRight size={16}/></button>
         </div>
       </div>
-      <div className="join-hero-mark" data-join-reveal aria-hidden="true"><span>N</span><i/><i/><i/></div>
+      <div className="join-hero-art" data-join-reveal aria-label="Nexora team illustration">
+        <div className="join-art-glow"/>
+        <svg className="join-network" viewBox="0 0 520 520" aria-hidden="true">
+          <path d="M78 344 C135 245 183 364 244 260 S365 178 442 292"/>
+          <path d="M92 156 C174 224 236 132 310 200 S394 326 452 178"/>
+          <circle cx="78" cy="344" r="7"/>
+          <circle cx="244" cy="260" r="7"/>
+          <circle cx="442" cy="292" r="7"/>
+          <circle cx="92" cy="156" r="7"/>
+          <circle cx="310" cy="200" r="7"/>
+          <circle cx="452" cy="178" r="7"/>
+        </svg>
+        <div className="join-team-card join-team-card-main">
+          <img src="/nexora-logo-header.png?v=1" alt="" />
+          <div><small>THE NEXT TEAM</small><strong>Build what matters.</strong></div>
+          <span className="join-team-status"><i/> Open to ideas</span>
+        </div>
+        <div className="join-team-card join-team-card-small join-team-card-impact">
+          <span><Building2 size={18}/></span><div><strong>Real impact</strong><small>Every contribution</small></div>
+        </div>
+        <div className="join-team-card join-team-card-small join-team-card-grow">
+          <span><GraduationCap size={18}/></span><div><strong>Learn & grow</strong><small>Every single week</small></div>
+        </div>
+        <img className="join-nexi-drawing" src="/nexi-3d.svg" alt="" aria-hidden="true"/>
+        <i className="join-particle join-particle-a"/>
+        <i className="join-particle join-particle-b"/>
+        <i className="join-particle join-particle-c"/>
+        <i className="join-particle join-particle-d"/>
+      </div>
     </section>
 
     <section className="join-why">

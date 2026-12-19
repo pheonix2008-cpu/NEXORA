@@ -7,6 +7,7 @@ import PromisesPage from './PromisesPage'
 import SectionTitle from './SectionTitle'
 import NexoraMascot from './NexoraMascot'
 import TeamPage from './TeamPage'
+import JoinUsPage from './JoinUsPage'
 import { contactInfo } from './contactInfo'
 import { defaultPromises } from './promiseData'
 import { programs, faqs } from './site'
@@ -49,7 +50,9 @@ function readPromises() {
 function App() {
   const [route, setRoute] = useState(window.location.pathname)
   const isTeamRoute = route === '/team'
-  const [introState, setIntroState] = useState(isTeamRoute ? 'done' : 'entering')
+  const isJoinRoute = route === '/join-us' || route.startsWith('/join-us/')
+  const joinSlug = route.startsWith('/join-us/') ? route.slice('/join-us/'.length).replace(/\/$/, '') : ''
+  const [introState, setIntroState] = useState(isTeamRoute || isJoinRoute ? 'done' : 'entering')
   const [form, setForm] = useState(initialForm)
   const [submitted, setSubmitted] = useState(false)
   const [openFaq, setOpenFaq] = useState(0)
@@ -100,15 +103,22 @@ function App() {
 
   useEffect(() => {
     const teamPage = route === '/team'
+    const joinPage = route === '/join-us' || route.startsWith('/join-us/')
     const canonicalUrl = teamPage
       ? 'https://nexoraedu.live/team'
+      : joinPage
+      ? `https://nexoraedu.live${route}`
       : 'https://nexoraedu.live/'
     const description = teamPage
       ? 'Meet the Nexora team bringing together technology, creativity, strategy, and dedication to support student success.'
+      : joinPage
+      ? 'Explore Nexora opportunities and join a team building more accessible education.'
       : 'Nexora — practical guidance for your next academic step.'
 
     document.title = teamPage
       ? 'Our Team | Nexora'
+      : joinPage
+      ? 'Join Us | Nexora'
       : 'Nexora | Your next step, made clearer'
 
     let canonical = document.querySelector('link[rel="canonical"]')
@@ -131,12 +141,12 @@ function App() {
   useEffect(() => {
     window.requestAnimationFrame(() => {
       if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
-      else if (isTeamRoute) window.scrollTo({ top: 0 })
+      else if (isTeamRoute || isJoinRoute) window.scrollTo({ top: 0 })
     })
   }, [isTeamRoute])
 
   useEffect(() => {
-    if (isTeamRoute) {
+    if (isTeamRoute || isJoinRoute) {
       setIntroState('done')
       return
     }
@@ -277,6 +287,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
   const nav = <>
     <a href={isTeamRoute ? '/#approach' : '#approach'} onClick={isTeamRoute ? event => navigate(event, '/#approach') : () => setMobileOpen(false)}>Our approach</a>
     <a href="/team" onClick={event => navigate(event, '/team')}>Team</a>
+    <a href="/join-us" onClick={event => navigate(event, '/join-us')}>Join Us</a>
     <a href={isTeamRoute ? '/#programs' : '#programs'} onClick={isTeamRoute ? event => navigate(event, '/#programs') : () => setMobileOpen(false)}>Guidance</a>
     <a href={isTeamRoute ? '/#faq' : '#faq'} onClick={isTeamRoute ? event => navigate(event, '/#faq') : () => setMobileOpen(false)}>FAQs</a>
   </>
@@ -335,7 +346,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
     </header>
     {mobileOpen && <nav className="mobile-nav">{nav}<a href={isTeamRoute ? '/#enquire' : '#enquire'} onClick={isTeamRoute ? event => navigate(event, '/#enquire') : () => setMobileOpen(false)}>Get started <ArrowRight size={15}/></a><a className="mobile-promises" href={isTeamRoute ? '/#promises' : '#promises'} onClick={isTeamRoute ? event => navigate(event, '/#promises') : () => setMobileOpen(false)}><ShieldCheck size={16}/> Our promises</a><button className="mobile-student" type="button" onClick={() => { setMobileOpen(false); setStudentOpen(true) }}>Student portal</button><button className="mobile-admin" type="button" onClick={() => { setMobileOpen(false); setMentorOpen(true) }}>Mentor portal</button><button className="mobile-admin" type="button" onClick={() => { setMobileOpen(false); setAdminOpen(true) }}>Admin login</button></nav>}
 
-    {isTeamRoute ? <TeamPage onNavigateHome={event => navigate(event, '/')}/> : <main className="home-page-motion">
+    {isTeamRoute ? <TeamPage onNavigateHome={event => navigate(event, '/')}/> : isJoinRoute ? <JoinUsPage slug={joinSlug} onNavigate={navigate}/> : <main className="home-page-motion">
       <section className="home-hero" aria-labelledby="home-hero-title">
         <div className="home-hero-copy" data-reveal="left">
           <span className="home-hero-kicker"><span/> GUIDANCE FOR YOUR NEXT STEP</span>
@@ -558,7 +569,7 @@ What I need help with: ${lead.goal || 'Not provided'}`
     <AdminDashboard open={adminOpen} promises={promises} onClose={() => setAdminOpen(false)} onLeadsChange={updateEnquiryCount} onSavePromises={savePromises}/>
     <MentorDashboard open={mentorOpen} onClose={() => setMentorOpen(false)}/>
     {studentOpen && <StudentDashboard onClose={() => setStudentOpen(false)}/>}
-    {!isTeamRoute && !adminOpen && !mentorOpen && !studentOpen && <NexoraMascot context="home" onEnquiry={submitMascotEnquiry} saving={enquirySubmitting}/>}
+    {!isTeamRoute && !isJoinRoute && !adminOpen && !mentorOpen && !studentOpen && <NexoraMascot context="home" onEnquiry={submitMascotEnquiry} saving={enquirySubmitting}/>}
   </div>
 }
 

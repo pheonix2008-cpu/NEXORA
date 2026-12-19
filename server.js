@@ -276,6 +276,73 @@ db.exec(`
     created_at TEXT NOT NULL
   );
 `)
+db.exec(`
+  CREATE TABLE IF NOT EXISTS join_opportunities (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    slug TEXT NOT NULL UNIQUE,
+    department TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT '',
+    short_description TEXT NOT NULL DEFAULT '',
+    full_description TEXT NOT NULL DEFAULT '',
+    responsibilities TEXT NOT NULL DEFAULT '',
+    eligibility TEXT NOT NULL DEFAULT '',
+    qualifications TEXT NOT NULL DEFAULT '',
+    required_skills TEXT NOT NULL DEFAULT '',
+    preferred_skills TEXT NOT NULL DEFAULT '',
+    experience TEXT NOT NULL DEFAULT '',
+    work_arrangement TEXT NOT NULL DEFAULT '',
+    employment_type TEXT NOT NULL DEFAULT '',
+    time_commitment TEXT NOT NULL DEFAULT '',
+    compensation TEXT NOT NULL DEFAULT '',
+    application_deadline TEXT NOT NULL DEFAULT '',
+    selection_process TEXT NOT NULL DEFAULT '',
+    custom_questions TEXT NOT NULL DEFAULT '[]',
+    resume_required INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'paused', 'closed')),
+    created_by TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    published_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS join_opportunities_public
+    ON join_opportunities(status, application_deadline, category, department);
+  CREATE TABLE IF NOT EXISTS join_applications (
+    id TEXT PRIMARY KEY,
+    reference_id TEXT NOT NULL UNIQUE,
+    opportunity_id TEXT NOT NULL REFERENCES join_opportunities(id) ON DELETE CASCADE,
+    applicant_name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    education TEXT NOT NULL DEFAULT '',
+    organization TEXT NOT NULL DEFAULT '',
+    experience TEXT NOT NULL DEFAULT '',
+    skills TEXT NOT NULL DEFAULT '',
+    linkedin_url TEXT NOT NULL DEFAULT '',
+    portfolio_url TEXT NOT NULL DEFAULT '',
+    resume_id TEXT NOT NULL DEFAULT '',
+    resume_name TEXT NOT NULL DEFAULT '',
+    introduction TEXT NOT NULL DEFAULT '',
+    custom_answers TEXT NOT NULL DEFAULT '{}',
+    application_status TEXT NOT NULL DEFAULT 'New Application'
+      CHECK (application_status IN ('New Application', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected')),
+    admin_notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS join_applications_lookup
+    ON join_applications(opportunity_id, application_status, created_at DESC);
+  CREATE INDEX IF NOT EXISTS join_applications_email
+    ON join_applications(email, opportunity_id);
+  CREATE TABLE IF NOT EXISTS join_resumes (
+    id TEXT PRIMARY KEY,
+    original_name TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    file_data BLOB NOT NULL,
+    created_at TEXT NOT NULL
+  );
+`)
 const enquiryColumns = db.prepare('PRAGMA table_info(enquiries)').all()
 const hasEnquiryStatus = enquiryColumns.some(column => column.name === 'status')
 const enquiriesReferenceStudents = db.prepare('PRAGMA foreign_key_list(enquiries)').all()
@@ -454,6 +521,103 @@ async function readJsonBody(request, bodyLimit = maxBodyBytes) {
   } catch {
     throw new HttpError(400, 'Request body must be valid JSON.')
   }
+}
+
+function cleanText(value, maxLength = 300) {
+  return typeof value === 'string' ? value.replace(/\u0000/g, '').trim().slice(0, maxLength) : ''
+}
+
+function opportunitySlug(title, existingId = '') {
+  const base = cleanText(title, 150).toLowerCase()
+    .normalize('NFKD').replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '') || 'opportunity'
+  let slug = base
+  let suffix = 2
+  while (db.prepare('SELECT 1 FROM join_opportunities WHERE slug = ? AND id <> ?').get(slug, existingId)) {
+    slug = `${base}-${suffix++}`
+  }
+  return slug
+}
+
+function opportunityPublicRecord(row) {
+  if (!row) return null
+  return {
+    id: row.id,
+    title: row.title,
+    slug: row.slug,
+    department: row.department,
+    category: row.category,
+    shortDescription: row.short_description,
+    fullDescription: row.full_description,
+    responsibilities: row.responsibilities,
+    eligibility: row.eligibility,
+    qualifications: row.qualifications,
+    requiredSkills: row.required_skills,
+    preferredSkills: row.preferred_skills,
+    experience: row.experience,
+    workArrangement: row.work_arrangement,
+    employmentType: row.employment_type,
+    timeCommitment: row.time_commitment,
+    compensation: row.compensation,
+    applicationDeadline: row.application_deadline,
+    selectionProcess: row.selection_process,
+    customQuestions: (() => { try { return JSON.parse(row.custom_questions) } catch { return [] } })(),
+    resumeRequired: Boolean(row.resume_required),
+    status: row.status,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    publishedAt: row.published_at,
+  }
+}
+
+function isDeadlineOpen(opportunity) {
+  if (!opportunity.application_deadline) return true
+  const deadline = new Date(opportunity.application_deadline)
+  return !Number.isNaN(deadline.getTime()) && deadline.getTime() >= Date.now()
+}
+
+async function readMultipartBody(request, bodyLimit) {
+  const contentType = request.headers['content-type'] || ''
+  const boundaryMatch = contentType.match(/^multipart\/form-data;\s*boundary=(.+)$/i)
+  if (!boundaryMatch) throw new HttpError(400, 'Resume upload must use multipart form data.')
+  const boundary = boundaryMatch[1].replace(/^"|"$/g, '')
+  const chunks = []
+  let size = 0
+  for await (const chunk of request) {
+    size += chunk.length
+    if (size > bodyLimit) throw new HttpError(413, 'Resume or application is too large.')
+    chunks.push(chunk)
+  }
+  const buffer = Buffer.concat(chunks)
+  const separator = Buffer.from(`--${boundary}`)
+  const parts = {}
+  let start = 0
+  while ((start = buffer.indexOf(separator, start)) !== -1) {
+    start += separator.length
+    if (buffer.subarray(start, start + 2).toString() === '--') break
+    if (buffer.subarray(start, start + 2).toString() === '\r\n') start += 2
+    const headerEnd = buffer.indexOf('\r\n\r\n', start)
+    if (headerEnd === -1) break
+    const headers = buffer.subarray(start, headerEnd).toString('utf8')
+    const dataStart = headerEnd + 4
+    let dataEnd = buffer.indexOf(Buffer.concat([Buffer.from('\r\n'), separator]), dataStart)
+    if (dataEnd === -1) break
+    const nameMatch = headers.match(/name="([^"]+)"/i)
+    if (nameMatch) {
+      const name = nameMatch[1]
+      const filenameMatch = headers.match(/filename="([^"]*)"/i)
+      if (filenameMatch) {
+        parts[name] = {
+          filename: filenameMatch[1],
+          data: Buffer.from(buffer.subarray(dataStart, dataEnd)),
+        }
+      } else {
+        parts[name] = buffer.subarray(dataStart, dataEnd).toString('utf8')
+      }
+    }
+    start = dataEnd
+  }
+  return parts
 }
 
 function signedSessionSecret() {
@@ -1603,6 +1767,325 @@ async function handleApi(request, response, url) {
   if (method === 'GET' && pathname === '/api/public/stats') {
     const count = db.prepare('SELECT COUNT(*) AS count FROM enquiries').get().count
     sendJson(response, 200, { enquiryCount: count })
+    return
+  }
+
+  if (method === 'GET' && pathname === '/api/join-us/opportunities') {
+    const rows = db.prepare(`
+      SELECT * FROM join_opportunities
+      WHERE status = 'published'
+      ORDER BY published_at DESC, created_at DESC
+    `).all()
+    const opportunities = rows.map(opportunityPublicRecord).filter(item =>
+      isDeadlineOpen(item),
+    )
+    sendJson(response, 200, { opportunities })
+    return
+  }
+
+  const publicOpportunityMatch = pathname.match(/^\/api\/join-us\/opportunities\/([a-z0-9-]+)$/)
+  if (method === 'GET' && publicOpportunityMatch) {
+    const row = db.prepare("SELECT * FROM join_opportunities WHERE slug = ? AND status = 'published'").get(publicOpportunityMatch[1])
+    if (!row) throw new HttpError(404, 'This opportunity is unavailable.')
+    const opportunity = opportunityPublicRecord(row)
+    if (!isDeadlineOpen(opportunity)) throw new HttpError(410, 'Applications for this opportunity have closed.')
+    sendJson(response, 200, { opportunity })
+    return
+  }
+
+  if (method === 'POST' && pathname === '/api/join-us/applications') {
+    const ip = request.socket.remoteAddress || 'unknown'
+    checkRateLimit(`join-us-application:${ip}`, 8, 60 * 60 * 1000)
+    const parts = await readMultipartBody(request, 6 * 1024 * 1024)
+    const opportunityId = cleanText(typeof parts.opportunityId === 'string' ? parts.opportunityId : '', 64)
+    const opportunity = db.prepare('SELECT * FROM join_opportunities WHERE id = ?').get(opportunityId)
+    if (!opportunity) throw new HttpError(404, 'Opportunity not found.')
+    if (opportunity.status !== 'published') throw new HttpError(409, 'This opportunity is not accepting applications.')
+    if (!isDeadlineOpen(opportunityPublicRecord(opportunity))) throw new HttpError(410, 'The application deadline has passed.')
+
+    const applicantName = cleanText(parts.applicantName, 120)
+    const email = cleanEmail(parts.email)
+    const phone = cleanText(parts.phone, 40)
+    const education = cleanText(parts.education, 200)
+    const organization = cleanText(parts.organization, 200)
+    const experience = cleanText(parts.experience, 2000)
+    const skills = cleanText(parts.skills, 2000)
+    const linkedinUrl = cleanText(parts.linkedinUrl, 500)
+    const portfolioUrl = cleanText(parts.portfolioUrl, 500)
+    const introduction = cleanText(parts.introduction, 5000)
+    const consent = parts.consent === 'true' || parts.consent === 'on'
+    if (!applicantName || !validEmail(email) || !phone || !introduction || !consent) {
+      throw new HttpError(400, 'Complete all required fields and accept the privacy consent.')
+    }
+    if (!/^[+()\d\s.-]{7,25}$/.test(phone)) throw new HttpError(400, 'Enter a valid contact number.')
+    if (linkedinUrl && !/^https?:\/\//i.test(linkedinUrl)) throw new HttpError(400, 'LinkedIn URL must begin with http:// or https://.')
+    if (portfolioUrl && !/^https?:\/\//i.test(portfolioUrl)) throw new HttpError(400, 'Portfolio URL must begin with http:// or https://.')
+
+    let customAnswers = {}
+    try { customAnswers = parts.customAnswers ? JSON.parse(parts.customAnswers) : {} } catch { throw new HttpError(400, 'Custom answers are invalid.') }
+    if (!customAnswers || typeof customAnswers !== 'object' || Array.isArray(customAnswers)) {
+      throw new HttpError(400, 'Custom answers are invalid.')
+    }
+
+    const duplicate = db.prepare(`
+      SELECT 1 FROM join_applications
+      WHERE opportunity_id = ? AND email = ?
+      LIMIT 1
+    `).get(opportunityId, email)
+    if (duplicate) throw new HttpError(409, 'An application has already been submitted with this email address.')
+
+    let resumeId = ''
+    let resumeName = ''
+    if (parts.resume && typeof parts.resume === 'object') {
+      const resume = parts.resume
+      if (!resume.filename || resume.data.length < 5 || resume.data.length > 5 * 1024 * 1024) {
+        throw new HttpError(400, 'Resume must be a PDF file smaller than 5 MB.')
+      }
+      if (!resume.filename.toLowerCase().endsWith('.pdf') || !resume.data.subarray(0, 5).equals(Buffer.from('%PDF-'))) {
+        throw new HttpError(400, 'Only valid PDF resumes are accepted.')
+      }
+      resumeId = randomBytes(16).toString('hex')
+      resumeName = resume.filename.replace(/[\\/"\r\n]/g, '_').slice(0, 180)
+      db.prepare(`
+        INSERT INTO join_resumes (id, original_name, mime_type, size_bytes, file_data, created_at)
+        VALUES (?, ?, 'application/pdf', ?, ?, ?)
+      `).run(resumeId, resumeName, resume.data.length, resume.data, new Date().toISOString())
+    } else if (opportunity.resume_required) {
+      throw new HttpError(400, 'A PDF resume is required.')
+    }
+
+    const id = randomBytes(16).toString('hex')
+    const referenceId = `NX-${new Date().getUTCFullYear()}-${randomBytes(4).toString('hex').toUpperCase()}`
+    const now = new Date().toISOString()
+    db.prepare(`
+      INSERT INTO join_applications (
+        id, reference_id, opportunity_id, applicant_name, email, phone, education, organization,
+        experience, skills, linkedin_url, portfolio_url, resume_id, resume_name, introduction,
+        custom_answers, application_status, admin_notes, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'New Application', '', ?, ?)
+    `).run(id, referenceId, opportunityId, applicantName, email, phone, education, organization,
+      experience, skills, linkedinUrl, portfolioUrl, resumeId, resumeName, introduction,
+      JSON.stringify(customAnswers), now, now)
+    sendJson(response, 201, {
+      applicationReferenceId: referenceId,
+      opportunityTitle: opportunity.title,
+      applicantName,
+    })
+    return
+  }
+
+  if (pathname.startsWith('/api/admin/join-us/') || pathname === '/api/admin/join-us') {
+    sessionFor(request, 'admin')
+  }
+
+  if (method === 'GET' && pathname === '/api/admin/join-us/opportunities') {
+    sessionFor(request, 'admin')
+    const rows = db.prepare('SELECT * FROM join_opportunities ORDER BY updated_at DESC').all()
+    sendJson(response, 200, { opportunities: rows.map(opportunityPublicRecord) })
+    return
+  }
+
+  if (method === 'POST' && pathname === '/api/admin/join-us/opportunities') {
+    sessionFor(request, 'admin')
+    const body = await readJsonBody(request, 128 * 1024)
+    const title = cleanText(body.title, 150)
+    if (!title || !cleanText(body.department, 100) || !cleanText(body.category, 50)) {
+      throw new HttpError(400, 'Title, department and category are required.')
+    }
+    const status = ['draft', 'published', 'paused', 'closed'].includes(body.status) ? body.status : 'draft'
+    const now = new Date().toISOString()
+    const id = randomBytes(16).toString('hex')
+    const slug = opportunitySlug(title)
+    const customQuestions = Array.isArray(body.customQuestions) ? body.customQuestions.slice(0, 20).map((question, index) => ({
+      id: cleanText(question.id, 40) || `question-${index + 1}`,
+      label: cleanText(question.label, 300),
+      required: question.required === true,
+    })).filter(question => question.label) : []
+    db.prepare(`
+      INSERT INTO join_opportunities (
+        id, title, slug, department, category, short_description, full_description,
+        responsibilities, eligibility, qualifications, required_skills, preferred_skills,
+        experience, work_arrangement, employment_type, time_commitment, compensation,
+        application_deadline, selection_process, custom_questions, resume_required,
+        status, created_by, created_at, updated_at, published_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'admin', ?, ?, ?)
+    `).run(
+      id, title, slug, cleanText(body.department, 100), cleanText(body.category, 50),
+      cleanText(body.shortDescription, 500), cleanText(body.fullDescription, 10000),
+      cleanText(body.responsibilities, 10000), cleanText(body.eligibility, 5000),
+      cleanText(body.qualifications, 5000), cleanText(body.requiredSkills, 3000),
+      cleanText(body.preferredSkills, 3000), cleanText(body.experience, 1000),
+      cleanText(body.workArrangement, 100), cleanText(body.employmentType, 100),
+      cleanText(body.timeCommitment, 100), cleanText(body.compensation, 1000),
+      cleanText(body.applicationDeadline, 100), cleanText(body.selectionProcess, 5000),
+      JSON.stringify(customQuestions), body.resumeRequired === false ? 0 : 1,
+      status, now, now, status === 'published' ? now : null,
+    )
+    sendJson(response, 201, { opportunity: opportunityPublicRecord(db.prepare('SELECT * FROM join_opportunities WHERE id = ?').get(id)) })
+    return
+  }
+
+  const adminOpportunityMatch = pathname.match(/^\/api\/admin\/join-us\/opportunities\/([a-f0-9]{32})$/)
+  if (adminOpportunityMatch && ['PATCH', 'DELETE'].includes(method)) {
+    sessionFor(request, 'admin')
+    const id = adminOpportunityMatch[1]
+    if (method === 'DELETE') {
+      const deleted = db.prepare('DELETE FROM join_opportunities WHERE id = ?').run(id)
+      if (!deleted.changes) throw new HttpError(404, 'Opportunity not found.')
+      sendJson(response, 200, { ok: true })
+      return
+    }
+
+    if (method === 'GET' && pathname === '/api/admin/join-us/applications') {
+      sessionFor(request, 'admin')
+      const rows = db.prepare(`
+        SELECT a.*, o.title AS opportunity_title, o.slug AS opportunity_slug
+        FROM join_applications a
+        JOIN join_opportunities o ON o.id = a.opportunity_id
+        ORDER BY a.created_at DESC
+      `).all()
+      sendJson(response, 200, {
+        applications: rows.map(row => ({
+          id: row.id,
+          referenceId: row.reference_id,
+          opportunityId: row.opportunity_id,
+          opportunityTitle: row.opportunity_title,
+          opportunitySlug: row.opportunity_slug,
+          applicantName: row.applicant_name,
+          email: row.email,
+          phone: row.phone,
+          education: row.education,
+          organization: row.organization,
+          experience: row.experience,
+          skills: row.skills,
+          linkedinUrl: row.linkedin_url,
+          portfolioUrl: row.portfolio_url,
+          resumeId: row.resume_id,
+          resumeName: row.resume_name,
+          introduction: row.introduction,
+          customAnswers: (() => { try { return JSON.parse(row.custom_answers) } catch { return {} } })(),
+          applicationStatus: row.application_status,
+          adminNotes: row.admin_notes,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        })),
+      })
+      return
+    }
+
+    const adminApplicationMatch = pathname.match(/^\/api\/admin\/join-us\/applications\/([a-f0-9]{32})$/)
+    if (adminApplicationMatch && method === 'PATCH') {
+      sessionFor(request, 'admin')
+      const body = await readJsonBody(request)
+      const applicationStatus = typeof body.applicationStatus === 'string' ? body.applicationStatus : ''
+      const allowedStatuses = new Set(['New Application', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected'])
+      if (applicationStatus && !allowedStatuses.has(applicationStatus)) throw new HttpError(400, 'Invalid application status.')
+      const result = db.prepare(`
+        UPDATE join_applications
+        SET application_status = COALESCE(NULLIF(?, ''), application_status),
+            admin_notes = CASE WHEN ? IS NULL THEN admin_notes ELSE ? END,
+            updated_at = ?
+        WHERE id = ?
+      `).run(applicationStatus, body.adminNotes === undefined ? null : String(body.adminNotes).slice(0, 10000),
+        body.adminNotes === undefined ? '' : String(body.adminNotes).slice(0, 10000),
+        new Date().toISOString(), adminApplicationMatch[1])
+      if (!result.changes) throw new HttpError(404, 'Application not found.')
+      sendJson(response, 200, { ok: true })
+      return
+    }
+
+    const resumeMatch = pathname.match(/^\/api\/admin\/join-us\/resumes\/([a-f0-9]{32})$/)
+    if (method === 'GET' && resumeMatch) {
+      sessionFor(request, 'admin')
+      const row = db.prepare('SELECT r.original_name, r.mime_type, r.size_bytes, r.file_data FROM join_resumes r WHERE r.id = ?').get(resumeMatch[1])
+      if (!row) throw new HttpError(404, 'Resume not found.')
+      sendDownload(response, row, row.original_name)
+      return
+    }
+
+    if (method === 'GET' && pathname === '/api/admin/join-us/overview') {
+      sessionFor(request, 'admin')
+      const opportunityCounts = db.prepare(`
+        SELECT
+          COUNT(*) AS total,
+          SUM(status='published') AS published,
+          SUM(status='draft') AS draft,
+          SUM(status='paused') AS paused,
+          SUM(status='closed') AS closed
+        FROM join_opportunities
+      `).get()
+      const applicationCounts = db.prepare(`
+        SELECT
+          COUNT(*) AS total,
+          SUM(application_status='New Application') AS newApplications,
+          SUM(application_status='Under Review') AS underReview,
+          SUM(application_status='Shortlisted') AS shortlisted
+        FROM join_applications
+      `).get()
+      const recent = db.prepare(`
+        SELECT a.reference_id, a.applicant_name, a.email, a.application_status, a.created_at, o.title AS opportunity_title
+        FROM join_applications a JOIN join_opportunities o ON o.id=a.opportunity_id
+        ORDER BY a.created_at DESC LIMIT 8
+      `).all()
+      sendJson(response, 200, {
+        opportunities: {
+          total: opportunityCounts.total,
+          active: opportunityCounts.published,
+          draft: opportunityCounts.draft,
+          paused: opportunityCounts.paused,
+          closed: opportunityCounts.closed,
+        },
+        applications: {
+          total: applicationCounts.total,
+          newApplications: applicationCounts.newApplications,
+          underReview: applicationCounts.underReview,
+          shortlisted: applicationCounts.shortlisted,
+          recent,
+        },
+      })
+      return
+    }
+    const existing = db.prepare('SELECT * FROM join_opportunities WHERE id = ?').get(id)
+    if (!existing) throw new HttpError(404, 'Opportunity not found.')
+    const body = await readJsonBody(request, 128 * 1024)
+    const title = cleanText(body.title, 150) || existing.title
+    const slug = opportunitySlug(title, id)
+    const status = ['draft', 'published', 'paused', 'closed'].includes(body.status) ? body.status : existing.status
+    const now = new Date().toISOString()
+    db.prepare(`
+      UPDATE join_opportunities SET
+        title=?, slug=?, department=?, category=?, short_description=?, full_description=?,
+        responsibilities=?, eligibility=?, qualifications=?, required_skills=?, preferred_skills=?,
+        experience=?, work_arrangement=?, employment_type=?, time_commitment=?, compensation=?,
+        application_deadline=?, selection_process=?, custom_questions=?, resume_required=?,
+        status=?, updated_at=?, published_at=?
+      WHERE id=?
+    `).run(
+      title, slug, cleanText(body.department, 100) || existing.department,
+      cleanText(body.category, 50) || existing.category,
+      body.shortDescription !== undefined ? cleanText(body.shortDescription, 500) : existing.short_description,
+      body.fullDescription !== undefined ? cleanText(body.fullDescription, 10000) : existing.full_description,
+      body.responsibilities !== undefined ? cleanText(body.responsibilities, 10000) : existing.responsibilities,
+      body.eligibility !== undefined ? cleanText(body.eligibility, 5000) : existing.eligibility,
+      body.qualifications !== undefined ? cleanText(body.qualifications, 5000) : existing.qualifications,
+      body.requiredSkills !== undefined ? cleanText(body.requiredSkills, 3000) : existing.required_skills,
+      body.preferredSkills !== undefined ? cleanText(body.preferredSkills, 3000) : existing.preferred_skills,
+      body.experience !== undefined ? cleanText(body.experience, 1000) : existing.experience,
+      body.workArrangement !== undefined ? cleanText(body.workArrangement, 100) : existing.work_arrangement,
+      body.employmentType !== undefined ? cleanText(body.employmentType, 100) : existing.employment_type,
+      body.timeCommitment !== undefined ? cleanText(body.timeCommitment, 100) : existing.time_commitment,
+      body.compensation !== undefined ? cleanText(body.compensation, 1000) : existing.compensation,
+      body.applicationDeadline !== undefined ? cleanText(body.applicationDeadline, 100) : existing.application_deadline,
+      body.selectionProcess !== undefined ? cleanText(body.selectionProcess, 5000) : existing.selection_process,
+      Array.isArray(body.customQuestions) ? JSON.stringify(body.customQuestions.slice(0, 20).map((q, i) => ({
+        id: cleanText(q.id, 40) || `question-${i + 1}`,
+        label: cleanText(q.label, 300),
+        required: q.required === true,
+      })).filter(q => q.label)) : existing.custom_questions,
+      body.resumeRequired !== undefined ? (body.resumeRequired === false ? 0 : 1) : existing.resume_required,
+      status, now, status === 'published' ? (existing.published_at || now) : existing.published_at, id,
+    )
+    sendJson(response, 200, { opportunity: opportunityPublicRecord(db.prepare('SELECT * FROM join_opportunities WHERE id = ?').get(id)) })
     return
   }
 

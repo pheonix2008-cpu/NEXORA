@@ -14,6 +14,7 @@ import './NexoraMascot.css'
 import './homepage-refresh.css'
 import './motion'
 import './team.css'
+import './join-us.css'
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>

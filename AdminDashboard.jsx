@@ -3,6 +3,7 @@ import { ArrowLeft, BrainCircuit, Check, FilePenLine, GraduationCap, LogOut, Pen
 import { apiRequest } from './api'
 import FormattedText from './FormattedText'
 import NexoraMascot from './NexoraMascot'
+import JoinUsManagement from './JoinUsManagement'
 
 const studentProfileFields = [
   ['Mobile number', 'mobile'],
@@ -694,6 +695,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
             <button type="button" aria-pressed={activeView === 'students'} onClick={() => { setActiveView('students'); refreshAdminRecords() }}><GraduationCap size={15}/> Student records</button>
             <button type="button" aria-pressed={activeView === 'mentors'} onClick={() => setActiveView('mentors')}><UserPlus size={15}/> Mentor management</button>
             <button type="button" aria-pressed={activeView === 'content'} onClick={() => setActiveView('content')}><FilePenLine size={15}/> Module management</button>
+            <button type="button" aria-pressed={activeView === 'joinus'} onClick={() => setActiveView('joinus')}><UserPlus size={15}/> Join Us Management</button>
             <button type="button" aria-pressed={activeView === 'ai'} onClick={() => setActiveView('ai')}><BrainCircuit size={15}/> Nexora AI</button>
           </div>
           {recordsError && <p className="admin-delete-error" role="alert">Could not refresh records: {recordsError}</p>}
@@ -805,7 +807,7 @@ function AdminDashboard({ open, promises, onClose, onLeadsChange, onSavePromises
                 </div>
               </article>) : <div className="admin-empty"><GraduationCap size={22}/><strong>No mentors yet</strong><span>Use the form above to add a mentor.</span></div>}
             </div>
-          </section> : activeView === 'ai' ? <section className="admin-content-manager">
+          </section> : activeView === 'joinus' ? <JoinUsManagement/> : activeView === 'ai' ? <section className="admin-content-manager">
             <div className="admin-leads-header">
               <div><h3>Nexora AI management</h3><span>Usage, moderation escalations and response feedback</span></div>
               <button className="admin-clear" type="button" onClick={refreshAiData} disabled={aiLoading}>{aiLoading ? 'Refreshing…' : 'Refresh AI data'}</button>
